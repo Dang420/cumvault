@@ -1,262 +1,278 @@
-
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<title>CumVault &bull; Free Hardcore Tube</title>
+<meta name="description" content="CumVault — Free Hardcore Porn Tube. Unlimited embeds, no signup, no limits.">
 <style>
-
-/* Reset / base */
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0f172a;
-  color: #e5e7eb;
-}
-
-/* App layout */
-#app {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-/* Header */
-header {
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 1.8rem;
-}
-
-header p {
-  opacity: 0.7;
-  margin-top: 0.25rem;
-}
-
-/* Controls */
-#controls {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-#controls button {
-  flex: 1;
-  padding: 0.9rem;
-  font-size: 1rem;
-  border-radius: 10px;
-  border: none;
-  background: #38bdf8;
-  color: #020617;
-  font-weight: 600;
-}
-
-/* Editor */
-#editor h2 {
-  margin: 1rem 0 0.25rem;
-  font-size: 1.1rem;
-}
-
-textarea {
-  width: 100%;
-  min-height: 140px;
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: none;
-  resize: vertical;
-  font-family: monospace;
-  font-size: 0.9rem;
-}
-
-/* Preview */
-#preview {
-  margin-top: 2rem;
-}
-
-#preview h2 {
-  margin-bottom: 0.5rem;
-}
-
-#previewFrame {
-  width: 100%;
-  height: 300px;
-  border-radius: 10px;
-  border: none;
-  background: white;
-}
-
-/* Footer */
-footer {
-  text-align: center;
-  margin-top: 2rem;
-  opacity: 0.5;
-  font-size: 0.85rem;
-}
-
+  :root { --bg:#0d0d0f; --panel:#17171b; --panel2:#1f1f25; --text:#f2f2f2; --muted:#9a9aa3; --accent:#e62117; --accent2:#ff5c8a; --border:#2a2a31; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  a { color:var(--accent2); }
+  header { position:sticky; top:0; z-index:40; background:#111114; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .logo { font-size:26px; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
+  .logo span { color:var(--accent); }
+  .search { flex:1; min-width:180px; max-width:420px; display:flex; }
+  .search input { flex:1; padding:9px 12px; border:1px solid var(--border); border-right:0; border-radius:6px 0 0 6px; background:var(--panel); color:var(--text); font-size:15px; outline:none; }
+  .search button { padding:9px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:0 6px 6px 0; cursor:pointer; font-weight:700; }
+  .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; font-weight:700; text-decoration:none; }
+  .btn.fansly { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+  .btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .hero { text-align:center; padding:34px 16px 22px; }
+  .hero h1 { font-size:34px; font-weight:900; margin-bottom:8px; }
+  .hero p { color:var(--muted); font-size:17px; }
+  .stats { display:flex; justify-content:center; gap:28px; flex-wrap:wrap; margin-top:18px; }
+  .stats div { text-align:center; }
+  .stats b { display:block; font-size:22px; color:#fff; }
+  .stats span { color:var(--muted); font-size:13px; }
+  .adslot { max-width:970px; margin:14px auto; padding:18px; text-align:center; color:var(--muted); background:var(--panel); border:1px dashed #444; border-radius:8px; font-size:14px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:6px 16px 18px; }
+  .filters button { padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; }
+  .filters button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; padding:0 16px 30px; max-width:1280px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; }
+  .card:hover { border-color:var(--accent); }
+  .thumb { position:relative; aspect-ratio:16/9; background:#000; overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; background:linear-gradient(135deg,#2b0a12,#12060a 60%,#1c1c22); color:#fff; }
+  .thumb .ph .play { font-size:34px; opacity:.85; }
+  .thumb .ph .mark { font-size:13px; letter-spacing:2px; color:var(--muted); font-weight:700; }
+  .dur { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.8); padding:3px 7px; border-radius:4px; font-size:12px; font-weight:700; }
+  .fav { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.65); border:0; color:#fff; font-size:18px; width:32px; height:32px; border-radius:50%; cursor:pointer; line-height:1; }
+  .fav.on { color:var(--accent2); }
+  .card .info { padding:12px; }
+  .card h3 { font-size:15px; line-height:1.35; margin-bottom:6px; }
+  .card .meta { color:var(--muted); font-size:13px; }
+  .card .tags { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+  .card .tags span { font-size:12px; background:var(--panel2); border:1px solid var(--border); padding:3px 8px; border-radius:12px; color:var(--muted); }
+  .empty { text-align:center; color:var(--muted); padding:40px 16px; grid-column:1/-1; }
+  .cams { max-width:1280px; margin:0 auto; padding:0 16px 30px; text-align:center; }
+  .cams h2 { font-size:20px; margin-bottom:12px; }
+  .cams a { display:inline-block; margin:4px 8px; padding:10px 18px; border-radius:6px; background:var(--panel); border:1px solid var(--border); color:#fff; text-decoration:none; font-weight:700; }
+  .fansly-cta { max-width:720px; margin:0 auto 34px; text-align:center; padding:26px 16px; background:linear-gradient(135deg,#3a0d1d,#17171b); border:1px solid #4a2030; border-radius:12px; }
+  .fansly-cta h2 { font-size:22px; margin-bottom:8px; }
+  .fansly-cta p { color:var(--muted); margin-bottom:14px; }
+  .fansly-cta a { display:inline-block; padding:12px 26px; background:var(--accent2); color:#fff; border-radius:8px; font-weight:900; font-size:16px; text-decoration:none; }
+  footer { border-top:1px solid var(--border); text-align:center; color:var(--muted); padding:22px 16px 30px; font-size:13px; line-height:1.8; }
+  footer a { color:var(--muted); text-decoration:none; margin:0 8px; }
+  /* player modal */
+  .modal { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.88); display:none; align-items:flex-start; justify-content:center; padding:5vh 12px 12px; }
+  .modal.open { display:flex; }
+  .modal .box { width:100%; max-width:900px; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .modal .bar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; }
+  .modal .bar h3 { font-size:15px; }
+  .modal .bar button { background:none; border:0; color:#fff; font-size:22px; cursor:pointer; }
+  .modal iframe { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
+  .modal .meta { padding:10px 14px 14px; color:var(--muted); font-size:13px; }
+  /* age gate */
+  .gate { position:fixed; inset:0; z-index:200; background:#000; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .gate.hidden { display:none; }
+  .gate .box { text-align:center; max-width:420px; }
+  .gate h1 { font-size:40px; font-weight:900; margin-bottom:6px; }
+  .gate h1 span { color:var(--accent); }
+  .gate p { color:var(--muted); margin-bottom:20px; line-height:1.5; }
+  .gate .row { display:flex; gap:12px; justify-content:center; }
+  .gate button { padding:13px 26px; font-size:16px; font-weight:800; border-radius:8px; cursor:pointer; border:1px solid var(--border); }
+  .gate .yes { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .gate .no { background:var(--panel); color:var(--text); }
 </style>
-
 </head>
-
 <body>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SuperCodePen Builder</title>
-</head>
-
-<body>
-
-  <div id="app">
-
-    <!-- Header -->
-    <header>
-      <h1>SuperCodePen</h1>
-      <p>Paste code. Build site. Deploy anywhere.</p>
-    </header>
-
-    <!-- Controls -->
-    <section id="controls">
-      <button id="runBtn">Run Code</button>
-      <button id="copyBtn">Copy Deploy Code</button>
-      <button id="exportBtn">Export for Deploy</button>
-    </section>
-
-    <!-- Editor -->
-    <section id="editor">
-
-      <h2>HTML</h2>
-      <textarea
-        id="htmlInput"
-        placeholder="Paste your HTML here..."
-      ></textarea>
-
-      <h2>CSS</h2>
-      <textarea
-        id="cssInput"
-        placeholder="Paste your CSS here..."
-      ></textarea>
-
-      <h2>JavaScript</h2>
-      <textarea
-        id="jsInput"
-        placeholder="Paste your JavaScript here..."
-      ></textarea>
-
-    </section>
-
-    <!-- Preview -->
-    <section id="preview">
-      <h2>Live Preview</h2>
-      <iframe id="previewFrame"></iframe>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-      <p>Built entirely inside one CodePen.</p>
-    </footer>
-
+<div class="gate" id="gate">
+  <div class="box">
+    <h1>Cum<span>Vault</span></h1>
+    <p>Adults only. This site contains explicit sexual content. You must be 18 or older (or the age of majority in your area) to enter. All models are 18+.</p>
+    <div class="row">
+      <button class="yes" id="gateYes">I am 18+ &mdash; Enter</button>
+      <button class="no" id="gateNo">Leave</button>
+    </div>
   </div>
+</div>
 
-</body>
-</html>
+<header>
+  <a class="logo" href="#">Cum<span>Vault</span></a>
+  <div class="search">
+    <input id="search" type="text" placeholder="Search videos (lesbian squirt, hentai tentacles, MILF creampie...)">
+    <button id="searchBtn">Search Now</button>
+  </div>
+  <button class="btn" id="favBtn">My Favorites (<span id="favCount">0</span>)</button>
+  <a class="btn fansly" href="https://fansly.com/Meankitti/posts" target="_blank" rel="noopener">Follow Meankitti on Fansly</a>
+</header>
+
+<section class="hero">
+  <h1>Free Hardcore Porn Tube</h1>
+  <p>Unlimited embeds &mdash; no signup, no limits.</p>
+  <div class="stats">
+    <div><b id="statVideos">9</b><span>Videos</span></div>
+    <div><b>30M+</b><span>Total Views</span></div>
+    <div><b>100%</b><span>Free</span></div>
+  </div>
+</section>
+
+<!-- Ad slot: banner. Replace with real code from your affiliate dashboard. -->
+<div class="adslot">TrafficJunky / ExoClick Banner &mdash; Replace with real code from your affiliate dashboard</div>
+
+<nav class="filters" id="filters"></nav>
+
+<main class="grid" id="grid"></main>
+
+<!-- Ad slot: in-content. Replace with real code from your affiliate dashboard. -->
+<div class="adslot">JuicyAds / Clickadu In-Content Ad &mdash; Replace with your zone code</div>
+
+<section class="cams">
+  <h2>Live Cams</h2>
+  <!-- Replace yourref / yourcampaign with real affiliate IDs -->
+  <a href="https://chaturbate.com/in/?tour=yourref&amp;campaign=yourcampaign" target="_blank" rel="noopener">Chaturbate Live</a>
+  <a href="https://stripchat.com/?ref=yourref" target="_blank" rel="noopener">Stripchat Live</a>
+</section>
+
+<section class="fansly-cta">
+  <h2>Want more from Meankitti?</h2>
+  <p>Exclusive posts, customs and more &mdash; follow her on Fansly.</p>
+  <a href="https://fansly.com/Meankitti/posts" target="_blank" rel="noopener">Follow Meankitti on Fansly</a>
+</section>
+
+<footer>
+  &copy; 2026 CumVault &bull; 18+ only &bull; All models 18+<br>
+  <a href="#">Terms</a><a href="#">Privacy</a>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="bar"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">&times;</button></div>
+    <iframe id="player" src="" allowfullscreen></iframe>
+    <div class="meta" id="modalMeta"></div>
+  </div>
+</div>
 
 <script>
+var VIDEOS = [
+  { id:"v1", title:"MOMMY'S GIRL - Caring Teen Maddy may gives her Sadden Stepmom Pristine Edge more than a Pillow Fight", dur:"12:00", views:"956K", cats:["Lesbian","Stepmom","MILF","Sapphic","Scissoring"], thumb:"thumbs/v1.jpg", embed:"https://www.pornhub.com/embed/65cd1933ba492" },
+  { id:"v2", title:"Movie Night with my 18 Year old Stepdaughter Ends in Licking her Tight and Wet Pussy to Orgasm!", dur:"15:09", views:"883K", cats:["Lesbian","Amateur","Latina","MILF","Step Fantasy"], thumb:"thumbs/v2.jpg", embed:"https://www.pornhub.com/embed/67d3cb018e326" },
+  { id:"v3", title:"Part two of the Hottest POV Lesbian Tribbing and Scissoring", dur:"08:21", views:"5.2M", cats:["Lesbian","POV","Sapphic","Amateur"], thumb:null, embed:"https://www.pornhub.com/embed/695ecdb1c9f49" },
+  { id:"v4", title:"\uD83D\uDE08 Lesbians Hard Fucking at Stalin\u2019s Villa \uD83C\uDF08", dur:"12:26", views:"117K", cats:["Lesbian","Amateur","Sapphic"], thumb:null, embed:"https://www.pornhub.com/embed/6ababb68f3f67" },
+  { id:"v5", title:"Lesbian Stepmother Scissor Fucks her Busty Stepdaughter Celeste Alba & Silvana Lee", dur:"19:52", views:"7.3M", cats:["Lesbian","Stepmom","MILF","Latina"], thumb:"thumbs/v5.jpg", embed:"https://www.pornhub.com/embed/691242a2561a8" },
+  { id:"v6", title:"Shy Girl Likes Big Tits Masseuse - Massage Rooms", dur:"15:18", views:"6M", cats:["Lesbian","Massage"], thumb:"thumbs/v6.jpg", embed:"https://www.pornhub.com/embed/689a09d323089" },
+  { id:"v7", title:"BABES - Gorgeous Babes Abella Danger & Jill Kassidy make each other Shake and Scream out in Pleasure", dur:"34:12", views:"7.2M", cats:["Lesbian","Toys"], thumb:"thumbs/v7.jpg", embed:"https://www.pornhub.com/embed/66d18a0c7af53" },
+  { id:"v8", title:"LESBIANS FULFILLING THE FANTASY OF HAVING SEX AND SCISSORING", dur:"10:46", views:"1.1M", cats:["Lesbian","Latina","POV","Sapphic"], thumb:"thumbs/v8.jpg", embed:"https://www.pornhub.com/embed/66624afd9d148" },
+  { id:"v9", title:"I Love Cuddling with my Girlfriend, but I always end up Humping her Ass", dur:"07:08", views:"338K", cats:["Lesbian","Tribbing","Scissoring","Girlfriend"], thumb:null, embed:"https://www.pornhub.com/embed/6a8137761aca2" },
+  { id:"v10", title:"Me and my Step Sister Pantys getting Soaked Wet", dur:"05:05", views:"381K", cats:["Lesbian","Tribbing","Scissoring","Step Fantasy","Amateur"], thumb:"thumbs/v10.jpg", embed:"https://www.pornhub.com/embed/6511878880546" },
+  { id:"v11", title:"SHESEDUCEDME Lesbian Massage Critic", dur:"15:01", views:"1.3M", cats:["Lesbian","MILF","Tribbing","Massage"], thumb:"thumbs/v11.jpg", embed:"https://www.pornhub.com/embed/681885bce830c" }
+];
+// NOTE: 2 videos from the old site are NOT in this list — their embeds are unknown:
+// "Lesbian Scissoring Squirt Fest" (22:45) and "Hentai Tokyo Night Fantasy" (18:20).
+// Add them once their embed URLs are found.
 
-// Get DOM elements
-const htmlInput = document.getElementById("htmlInput");
-const cssInput = document.getElementById("cssInput");
-const jsInput = document.getElementById("jsInput");
+var FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys"];
+var currentFilter = "All";
+var favsOnly = false;
+var query = "";
+var favs = {};
+try { favs = JSON.parse(localStorage.getItem("cumvault.favs.v1") || "{}"); } catch(e) { favs = {}; }
 
-const runBtn = document.getElementById("runBtn");
-const copyBtn = document.getElementById("copyBtn");
-const exportBtn = document.getElementById("exportBtn");
-const previewFrame = document.getElementById("previewFrame");
+var grid = document.getElementById("grid");
+var filtersEl = document.getElementById("filters");
 
-// Build the full HTML document from inputs
-function buildDocument() {
-  const html = htmlInput.value || "";
-  const css = cssInput.value || "";
-  const js = jsInput.value || "";
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-${css}
-</style>
-</head>
-<body>
-${html}
-
-<script>
-${js}
-<\/script>
-</body>
-</html>
-`;
+function renderFilters(){
+  filtersEl.innerHTML = "";
+  FILTERS.forEach(function(f){
+    var b = document.createElement("button");
+    b.textContent = f;
+    if (f === currentFilter && !favsOnly) b.className = "active";
+    b.onclick = function(){ currentFilter = f; favsOnly = false; syncFavBtn(); render(); };
+    filtersEl.appendChild(b);
+  });
 }
 
-// Run code in iframe
-runBtn.addEventListener("click", () => {
-  const doc = buildDocument();
-  previewFrame.srcdoc = doc;
-});
+function syncFavBtn(){
+  document.getElementById("favBtn").className = "btn" + (favsOnly ? " active" : "");
+  document.getElementById("favCount").textContent = Object.keys(favs).filter(function(k){ return favs[k]; }).length;
+}
 
-// Copy full deployable HTML to clipboard
-copyBtn.addEventListener("click", async () => {
-  const doc = buildDocument();
-  try {
-    await navigator.clipboard.writeText(doc);
-    copyBtn.textContent = "Copied!";
-    setTimeout(() => {
-      copyBtn.textContent = "Copy Deploy Code";
-    }, 1500);
-  } catch (err) {
-    alert("Copy failed. Try Export instead.");
+function render(){
+  renderFilters();
+  syncFavBtn();
+  var list = VIDEOS.filter(function(v){
+    if (favsOnly && !favs[v.id]) return false;
+    if (currentFilter !== "All" && v.cats.indexOf(currentFilter) === -1) return false;
+    if (query && v.title.toLowerCase().indexOf(query) === -1) return false;
+    return true;
+  });
+  document.getElementById("statVideos").textContent = VIDEOS.length;
+  grid.innerHTML = "";
+  if (!list.length){
+    grid.innerHTML = '<div class="empty">No videos match. Try another category or search.</div>';
+    return;
   }
-});
+  list.forEach(function(v){
+    var card = document.createElement("article");
+    card.className = "card";
+    var thumbHtml = v.thumb
+      ? '<img src="' + v.thumb + '" alt="" loading="lazy">'
+      : '<div class="ph"><div class="play">&#9654;</div><div class="mark">CUMVAULT</div></div>';
+    card.innerHTML =
+      '<div class="thumb">' + thumbHtml +
+        '<button class="fav' + (favs[v.id] ? " on" : "") + '" data-id="' + v.id + '" aria-label="Favorite">' + (favs[v.id] ? "&hearts;" : "&#9825;") + '</button>' +
+        '<span class="dur">' + v.dur + '</span></div>' +
+      '<div class="info"><h3>' + esc(v.title) + '</h3>' +
+      '<div class="meta">' + v.views + ' views</div>' +
+      '<div class="tags">' + v.cats.map(function(c){ return "<span>" + esc(c) + "</span>"; }).join("") + '</div></div>';
+    card.querySelector(".fav").onclick = function(e){
+      e.stopPropagation();
+      favs[v.id] = !favs[v.id];
+      if (!favs[v.id]) delete favs[v.id];
+      try { localStorage.setItem("cumvault.favs.v1", JSON.stringify(favs)); } catch(e2) {}
+      render();
+    };
+    card.onclick = function(){ openPlayer(v); };
+    grid.appendChild(card);
+  });
+}
 
-// Export HTML file for deploy
-exportBtn.addEventListener("click", () => {
-  const doc = buildDocument();
-  const blob = new Blob([doc], { type: "text/html" });
-  const url = URL.createObjectURL(blob);
+var modal = document.getElementById("modal");
+var player = document.getElementById("player");
+function openPlayer(v){
+  document.getElementById("modalTitle").textContent = v.title;
+  document.getElementById("modalMeta").textContent = v.views + " views  \u2022  " + v.dur + "  \u2022  " + v.cats.join(", ");
+  player.src = v.embed;
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closePlayer(){
+  player.src = "";
+  modal.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("modalClose").onclick = closePlayer;
+modal.onclick = function(e){ if (e.target === modal) closePlayer(); };
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePlayer(); });
 
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "index.html";
-  a.click();
+document.getElementById("favBtn").onclick = function(){
+  favsOnly = !favsOnly;
+  if (favsOnly) currentFilter = "All";
+  render();
+};
+function doSearch(){
+  query = document.getElementById("search").value.trim().toLowerCase();
+  render();
+}
+document.getElementById("searchBtn").onclick = doSearch;
+document.getElementById("search").addEventListener("input", doSearch);
 
-  URL.revokeObjectURL(url);
-});
+/* age gate */
+var gate = document.getElementById("gate");
+try { if (sessionStorage.getItem("cumvault.18") === "1") gate.classList.add("hidden"); } catch(e) {}
+document.getElementById("gateYes").onclick = function(){
+  try { sessionStorage.setItem("cumvault.18", "1"); } catch(e) {}
+  gate.classList.add("hidden");
+};
+document.getElementById("gateNo").onclick = function(){ window.location.href = "https://www.google.com"; };
 
-// Auto-run on page load
-previewFrame.srcdoc = buildDocument();
-
+render();
 </script>
-
 </body>
-
 </html>
-
