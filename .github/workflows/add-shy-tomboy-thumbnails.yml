@@ -1,0 +1,34 @@
+name: Add shy tomboy thumbnails
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/add-shy-tomboy-thumbnails.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download thumbnails
+        env:
+          UA: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+        run: |
+          mkdir -p thumbs
+          curl -fL -A "$UA" -e "https://www.pornhub.com/" -o thumbs/v50.jpg 'https://pix-cdn77.phncdn.com/c6251/videos/202605/25/50043415/original/019ed661-afa1-7104-ab57-6492a6b92a2f.jpg/plain/rs:fit:320:180?hash=D5yZthcLRKgpGNDiRpB8UAPSMUg=&validto=1797145740'
+          curl -fL -A "$UA" -e "https://www.pornhub.com/" -o thumbs/v51.jpg 'https://pix-f1.phncdn.com/c6251/videos/202609/08/61646575/original/01a11632-8ed8-7149-b356-98137258c701.jpg/plain/rs:fit:320:180?hdnea=st=1797059354~exp=1797145754~hdl=-1~hmac=7859849646551899ab4d31b348455a6e35947370'
+          curl -fL -A "$UA" -e "https://www.pornhub.com/" -o thumbs/v53.jpg 'https://pix-f1.phncdn.com/c6371/videos/202603/05/41139655/original_41139655.mov/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:357?hdnea=st=1797059368~exp=1797145768~hdl=-1~hmac=49694914f3dfddbfa3d43a93047b17d9625fe059'
+          curl -fL -A "$UA" -e "https://www.pornhub.com/" -o thumbs/v55.jpg 'https://pix-f1.phncdn.com/c6371/videos/202507/28/17456925/original_17456925.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:667?hdnea=st=1797059378~exp=1797145778~hdl=-1~hmac=0fb96056b1bd9aebe34cd8aafca7708a6be6c2a5'
+          file thumbs/v50.jpg thumbs/v51.jpg thumbs/v53.jpg thumbs/v55.jpg
+          ls -l thumbs/v50.jpg thumbs/v51.jpg thumbs/v53.jpg thumbs/v55.jpg
+      - name: Commit thumbnails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thumbs/v50.jpg thumbs/v51.jpg thumbs/v53.jpg thumbs/v55.jpg
+          git commit -m "Add shy tomboy thumbnails"
+          git push
