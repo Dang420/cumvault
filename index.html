@@ -78,8 +78,8 @@
   .gate .no { background:var(--panel); color:var(--text); }
 
 /* live chat trial */
-#chatToggle{position:fixed;right:16px;bottom:16px;z-index:60;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-#chatPanel{position:fixed;right:16px;bottom:70px;z-index:60;width:min(340px,calc(100vw - 32px));height:min(520px,70vh);background:#141414;border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#chatToggle{position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:60;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#chatPanel{position:fixed;right:16px;bottom:70px;box-sizing:border-box;z-index:60;width:min(340px,calc(100vw - 32px));height:min(520px,70vh);background:#141414;border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #chatPanel.open{display:flex}
 #chatHead{padding:12px 14px;background:#1d1d1d;border-bottom:1px solid #333;font-weight:700;display:flex;justify-content:space-between}
 #chatHead span{color:#ff5c8a}
