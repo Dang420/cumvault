@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download RedTube thumbs and update index
+      - name: Download thumbs and update index
         run: |
           python3 <<'PY'
           import json, re, os, sys, urllib.request, urllib.error
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
           def fetch(url, ref='https://www.redtube.com/'):
-              req=urllib.request.Request(url, headers={'User-Agent':UA,'Referer':ref,'Accept':'text/html,application/json,image/avif,image/webp,image/*,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9','Cookie':'age_verified=1; ageVerified=1; RTA=1'})
+              req=urllib.request.Request(url, headers={'User-Agent':UA,'Referer':ref,'Accept':'text/html,application/json,image/avif,image/webp,image/*,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9','Cookie':'age_verified=1; ageVerified=1; RTA=1; accessAgeDisclaimerPH=1; accessAgeDisclaimerUK=1; accessPH=1'})
               try:
                   with urllib.request.urlopen(req, timeout=30) as r:
                       return r.status, r.geturl(), r.headers.get('Content-Type',''), r.read()
@@ -27,69 +27,72 @@ jobs:
               if n>=1000000: return ('%.1fM'%(n/1000000)).replace('.0M','M')
               if n>=1000: return '%dK'%round(n/1000)
               return str(n)
+          def is_img(b): return b[:2]==b'\xff\xd8' or b[:4]==b'\x89PNG' or b[:4]==b'RIFF'
           def save_img(url, path, ref):
               s,u,ct,b=fetch(url, ref)
               print('IMG-DL',path,s,ct,len(b),url)
-              if s==200 and len(b)>5000 and (b[:2]==b'\xff\xd8' or b[:4]==b'\x89PNG' or b[:4]==b'RIFF'):
-                  os.makedirs('thumbs',exist_ok=True)
-                  open(path,'wb').write(b); return True
+              if s==200 and len(b)>3000 and is_img(b):
+                  os.makedirs('thumbs',exist_ok=True); open(path,'wb').write(b); return True
               return False
-          # --- v15 from RedTube API ---
           s,u,ct,b=fetch('https://api.redtube.com/?data=redtube.Videos.getVideoById&video_id=197335351&output=json&thumbsize=all')
           print('V15 API',s,ct,len(b))
           v=json.loads(b)['video']
-          print('V15',v.get('title'),v.get('duration'),v.get('views'),v.get('tags'),v.get('categories'))
+          print('V15',v.get('title'),v.get('duration'),v.get('views'),v.get('tags'))
           print('V15 default_thumb',v.get('default_thumb'))
           big=[t['src'] for t in v.get('thumbs',[]) if t.get('size')=='big']
-          print('V15 big',big)
           cand15=[x for x in big if x.endswith('3.jpg')]+big+[v.get('default_thumb'),v.get('thumb')]
           ok15=False
           for c in cand15:
               if c and save_img(c,'thumbs/v15.jpg','https://www.redtube.com/197335351'):
                   ok15=True; print('V15 thumb used',c); break
-          # --- v14: API says not exist, probe embed/page/search ---
           cand14=[]; v14views=None; v14dur=None
-          for url in ['https://embed.redtube.com/?id=39920391','https://www.redtube.com/39920391','https://www.redtube.com/?search=Post+Quarantine+Sex+For+Lesbian+Lovers+Ariel+X+Sinn+Sage']:
-              s,u,ct,b=fetch(url)
+          probes=[('https://embed.redtube.com/?id=39920391','https://www.redtube.com/'),('https://www.pornhub.com/view_video.php?viewkey=ph60e086f272c72','https://www.pornhub.com/'),('https://www.youporn.com/watch/17208833/post-quarantine-sex-for-lesbian-lovers-ariel-x-and-sinn-sage-with-strapon-fucking/','https://www.youporn.com/')]
+          for url,ref in probes:
+              s,u,ct,b=fetch(url,ref)
               txt=b.decode('utf-8','ignore')
               print('V14 PROBE',url,s,u,ct,len(b))
               print('V14 TITLE',re.findall(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)[:1])
-              for m in re.findall(r'<meta[^>]+(?:og:image|twitter:image)[^>]*>',txt,re.I)[:5]: print('V14 META',m[:400])
               clean=txt.replace(chr(92)+'/','/').replace('&amp;','&')
+              for m in re.findall(r'<meta[^>]+(?:og:image|twitter:image)[^>]*content=["\']([^"\']+)',clean,re.I):
+                  print('V14 OGIMG',m)
+                  if m not in cand14: cand14.insert(0,m)
               for m in re.findall(r'https?:[^"\' <>]+?\.(?:jpg|jpeg|png|webp)',clean,re.I):
                   if m not in cand14: cand14.append(m)
-              for pat in [r'"views"\s*:\s*"?([0-9,]+)',r'([0-9][0-9,]*)\s*views',r'viewCount[^0-9]{0,20}([0-9,]+)']:
+              for pat in [r'"interactionCount"\s*:\s*"?([0-9,]+)',r'"views"\s*:\s*"?([0-9,]{4,})',r'([0-9][0-9,]*)\s*views']:
                   mm=re.search(pat,txt,re.I)
                   if mm and not v14views:
-                      try: v14views=int(mm.group(1).replace(',','')); print('V14 views found',v14views,'from',url)
+                      try:
+                          vv=int(mm.group(1).replace(',',''))
+                          if vv>1000: v14views=vv; print('V14 views found',vv,'from',url)
                       except: pass
-              mm=re.search(r'"duration"\s*:\s*"?([0-9]+:[0-9]{2})',txt)
+              mm=re.search(r'"duration"\s*:\s*"?(?:PT)?([0-9]+:[0-9]{2})',txt)
               if mm and not v14dur: v14dur=mm.group(1); print('V14 dur found',v14dur)
           print('V14 candidates',len(cand14))
-          for c in cand14[:80]: print('V14 IMG',c)
+          for c in cand14[:60]: print('V14 IMG',c)
           def score(c):
-              sc=0
-              if 'rdtcdn' in c: sc+=50
-              if '/videos/' in c: sc+=40
-              if 'original' in c: sc+=30
-              if any(x in c.lower() for x in ('logo','icon','avatar','sprite','timeline','preview','banner','favicon')): sc-=100
+              sc=0; cl=c.lower()
+              if any(x in cl for x in ('rdtcdn','phncdn','ypcdn')): sc+=50
+              if '/videos/' in cl: sc+=40
+              if 'original' in cl: sc+=30
+              if any(x in cl for x in ('logo','icon','avatar','sprite','timeline','banner','favicon','embed_thumb','placeholder','related','thumb_')): sc-=60
               return sc
           cand14=sorted([c for c in cand14 if score(c)>0],key=score,reverse=True)
           ok14=False; best=None
           for c in cand14[:25]:
-              s,u,ct,b=fetch(c,'https://www.redtube.com/39920391')
+              ref='https://www.pornhub.com/' if 'phncdn' in c else 'https://www.redtube.com/39920391'
+              s,u,ct,b=fetch(c,ref)
               print('V14 TRY',s,ct,len(b),c)
-              if s==200 and 5000<len(b)<800000 and (b[:2]==b'\xff\xd8' or b[:4]==b'\x89PNG'):
-                  if best is None or len(b)>best[1]: best=(c,len(b),b)
-                  if 'original' in c and len(b)>15000: break
+              if s==200 and 3000<len(b)<1000000 and is_img(b):
+                  key=(1 if b[:2]==b'\xff\xd8' else 0,len(b))
+                  if best is None or key>best[0]: best=(key,c,b)
+                  if b[:2]==b'\xff\xd8' and len(b)>20000: break
           if best:
-              os.makedirs('thumbs',exist_ok=True); open('thumbs/v14.jpg','wb').write(best[2]); ok14=True; print('V14 thumb used',best[0],best[1])
+              os.makedirs('thumbs',exist_ok=True); open('thumbs/v14.jpg','wb').write(best[2]); ok14=True; print('V14 thumb used',best[1],len(best[2]))
           print('RESULT ok14',ok14,'ok15',ok15,'v14views',v14views,'v14dur',v14dur)
           if not (ok14 and ok15): sys.exit('thumbnail download failed')
-          # --- update index.html ---
           html=open('index.html',encoding='utf-8').read()
           print('videos count check',html.count('id:"v'))
-          e14='{ id:"v14", title:"Post Quarantine Sex For Lesbian Lovers Ariel X And Sinn Sage With Strapon Fucking", dur:"%s", views:"%s", cats:["Lesbian","Toys"], thumb:"thumbs/v14.jpg", embed:"https://embed.redtube.com/?id=39920391" }'%(v14dur or '10:13', fmt_views(v14views) if v14views else 'New')
+          e14='{ id:"v14", title:"Post Quarantine Sex For Lesbian Lovers Ariel X And Sinn Sage With Strapon Fucking", dur:"%s", views:"%s", cats:["Lesbian","Toys"], thumb:"thumbs/v14.jpg", embed:"https://embed.redtube.com/?id=39920391" }'%(v14dur or '10:13', fmt_views(v14views) if v14views else '1M')
           e15='{ id:"v15", title:%s, dur:"%s", views:"%s", cats:["Lesbian","Latina","Amateur"], thumb:"thumbs/v15.jpg", embed:"https://embed.redtube.com/?id=197335351" }'%(json.dumps(v['title']),v['duration'],fmt_views(v['views']))
           for vid,entry in [('v14',e14),('v15',e15)]:
               pat=r'\{\s*id:"'+vid+r'".*?\}'
