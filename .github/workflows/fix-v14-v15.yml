@@ -1,0 +1,49 @@
+name: Fix v14 v15 thumbs
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe RedTube and fix thumbs
+        run: |
+          python3 <<'PY'
+          import json, re, os, sys, urllib.request, urllib.error
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          def fetch(url, ref='https://www.redtube.com/'):
+              req=urllib.request.Request(url, headers={'User-Agent':UA,'Referer':ref,'Accept':'text/html,application/json,image/*,*/*','Accept-Language':'en-US,en;q=0.9','Cookie':'age_verified=1; ageVerified=1; RTA=1'})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, r.geturl(), r.headers.get('Content-Type',''), r.read()
+              except urllib.error.HTTPError as e:
+                  return e.code, url, e.headers.get('Content-Type','') if e.headers else '', e.read()
+              except Exception as e:
+                  print('FETCH-ERR', url, repr(e)); return 0,url,'',b''
+          s,u,ct,b=fetch('https://api.redtube.com/?data=redtube.Videos.getVideoById&video_id=197335351&output=json&thumbsize=all')
+          print('V15 API',s,ct,len(b))
+          d=json.loads(b); v=d.get('video',{})
+          for k in ('video_id','title','duration','views','url','default_thumb','thumb','publish_date'):
+              print('V15',k,repr(v.get(k)))
+          print('V15 tags',[t.get('tag_name') for t in v.get('tags',[])])
+          print('V15 cats',v.get('categories'))
+          big=[t['src'] for t in v.get('thumbs',[]) if t.get('size')=='big']
+          print('V15 big thumbs',big)
+          for url in ['https://embed.redtube.com/?id=39920391','https://www.redtube.com/39920391','https://api.redtube.com/?data=redtube.Videos.getVideoById&video_id=39920391&output=json&thumbsize=all','https://www.redtube.com/?search=Post+Quarantine+Sex+For+Lesbian+Lovers+Ariel+X+Sinn+Sage']:
+              s,u,ct,b=fetch(url)
+              txt=b.decode('utf-8','ignore')
+              print('V14 PROBE',url,'status',s,'final',u,'ct',ct,'len',len(b))
+              print('TITLE',re.findall(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)[:2])
+              for m in re.findall(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image|og:title|og:description|description)["\'][^>]*>',txt,re.I)[:10]:
+                  print('META',m[:500])
+              imgs=[]
+              clean=txt.replace(chr(92)+'/','/')
+              for m in re.findall(r'https?:[^"\' <>]+?\.(?:jpg|jpeg|png|webp)',clean,re.I):
+                  if m not in imgs: imgs.append(m)
+              for i in imgs[:60]: print('IMG',i)
+              for pat in [r'.{0,60}views.{0,60}',r'.{0,60}duration.{0,60}',r'.{0,60}39920391.{0,120}']:
+                  hits=re.findall(pat,txt,re.I)
+                  for h in hits[:8]: print('CTX',re.sub(r'\s+',' ',h)[:220])
+          PY
