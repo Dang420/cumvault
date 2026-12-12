@@ -1,0 +1,28 @@
+name: thumbs-batch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download thumbnails
+        run: |
+          mkdir -p thumbs
+          dl() { curl -fL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' -e 'https://www.pornhub.com/' -o "$1" "$2" && echo "OK $1" || echo "FAIL $1"; }
+          dl thumbs/v43.jpg 'https://pix-cdn77.phncdn.com/c6371/videos/202607/17/55862785/original_55862785.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:737?hash=kY2-2OPeJwctJ2f8saqFWdOHJcQ=&validto=1797144161'
+          dl thumbs/v44.jpg 'https://pix-fl.phncdn.com/c6371/videos/202510/29/27890320/original_27890320.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:410?hdnea=st=1797057107~exp=1797143507~hdl=-1~hmac=885dd737249fd42f0fe71a1c17611ec81dbe0c22'
+          dl thumbs/v45.jpg 'https://pix-fl.phncdn.com/c6371/videos/202510/17/26568555/original_26568555.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:315?hdnea=st=1797057411~exp=1797143811~hdl=-1~hmac=e1d5fe173b609f6e9c8754ffea38c6d1b188994c'
+          dl thumbs/v47.jpg 'https://pix-fl.phncdn.com/c6251/videos/202601/03/34696795/original/019b99ac-5829-7d8d-822b-1aac70dbdb74.jpg/plain/rs:fit:320:180?hdnea=st=1797057521~exp=1797143921~hdl=-1~hmac=98214aeeb8039b3d7076f91a63991ddf4db44c2a'
+          dl thumbs/v48.jpg 'https://pix-fl.phncdn.com/c6371/videos/202607/14/55432525/original_55432525.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:60?hdnea=st=1797057178~exp=1797143578~hdl=-1~hmac=1430ea89a1be01248cc5169b69615ddb48dd6073'
+          dl thumbs/v49.jpg 'https://pix-fl.phncdn.com/c6531/videos/202611/03/67754345/original_67754345.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:320:180/vts:353?hdnea=st=1797057162~exp=1797143562~hdl=-1~hmac=12818b020665c4a8e32ee5a17cecf96cd46c9a8e'
+          ls -l thumbs/v43.jpg thumbs/v44.jpg thumbs/v45.jpg thumbs/v47.jpg thumbs/v48.jpg thumbs/v49.jpg
+      - name: Commit thumbnails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thumbs/v43.jpg thumbs/v44.jpg thumbs/v45.jpg thumbs/v47.jpg thumbs/v48.jpg thumbs/v49.jpg
+          git diff --cached --stat
+          git commit -m "Add tomboy thumbnails"
+          git push
