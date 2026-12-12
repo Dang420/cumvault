@@ -76,6 +76,24 @@
   .gate button { padding:13px 26px; font-size:16px; font-weight:800; border-radius:8px; cursor:pointer; border:1px solid var(--border); }
   .gate .yes { background:var(--accent); border-color:var(--accent); color:#fff; }
   .gate .no { background:var(--panel); color:var(--text); }
+
+/* live chat trial */
+#chatToggle{position:fixed;right:16px;bottom:16px;z-index:60;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#chatPanel{position:fixed;right:16px;bottom:70px;z-index:60;width:min(340px,calc(100vw - 32px));height:min(520px,70vh);background:#141414;border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#chatPanel.open{display:flex}
+#chatHead{padding:12px 14px;background:#1d1d1d;border-bottom:1px solid #333;font-weight:700;display:flex;justify-content:space-between}
+#chatHead span{color:#ff5c8a}
+#chatStatus{font-size:12px;color:#999;font-weight:400}
+#chatMsgs{flex:1;overflow-y:auto;padding:12px;font-size:14px;line-height:1.45}
+.chatMsg{margin:0 0 10px;word-wrap:break-word}
+.chatMsg b{color:#ff5c8a}
+.chatSys{color:#888;font-style:italic;font-size:13px;margin:0 0 10px}
+#chatForm{display:flex;gap:8px;padding:10px;border-top:1px solid #333}
+#chatName{width:90px}
+#chatInput{flex:1;min-width:0}
+#chatForm input{background:#222;border:1px solid #444;color:#fff;border-radius:8px;padding:9px}
+#chatSend{background:#e91e63;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+@media(min-width:1100px){#chatPanel{bottom:70px}}
 </style>
 </head>
 <body>
@@ -301,6 +319,58 @@ document.getElementById("gateYes").onclick = function(){
 document.getElementById("gateNo").onclick = function(){ window.location.href = "https://www.google.com"; };
 
 render();
+</script>
+
+<button id="chatToggle">💬 Live Chat</button>
+<div id="chatPanel">
+  <div id="chatHead"><div><span>●</span> CumVault Chat</div><div id="chatStatus">connecting…</div></div>
+  <div id="chatMsgs"><p class="chatSys">Welcome in. Pick a nickname, be cool, 18+ only. Messages are live only — they disappear when you leave.</p></div>
+  <form id="chatForm">
+    <input id="chatName" maxlength="16" placeholder="Nickname" autocomplete="off">
+    <input id="chatInput" maxlength="240" placeholder="Say something…" autocomplete="off">
+    <button id="chatSend" type="submit">Send</button>
+  </form>
+</div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(function(){
+  var panel=document.getElementById('chatPanel'),toggle=document.getElementById('chatToggle'),
+      msgs=document.getElementById('chatMsgs'),form=document.getElementById('chatForm'),
+      nameEl=document.getElementById('chatName'),input=document.getElementById('chatInput'),
+      status=document.getElementById('chatStatus');
+  try{nameEl.value=localStorage.getItem('cumvault.nick')||'';}catch(e){}
+  toggle.onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus();};
+  var bad=['nigger','nigga','faggot','retard','kike','spic','chink','tranny'];
+  function clean(s){var o=s;bad.forEach(function(w){o=o.replace(new RegExp(w,'gi'),'***');});return o;}
+  function add(name,text,sys){
+    var p=document.createElement('p');p.className=sys?'chatSys':'chatMsg';
+    if(sys){p.textContent=text;}
+    else{var b=document.createElement('b');b.textContent=name+': ';p.appendChild(b);p.appendChild(document.createTextNode(text));}
+    msgs.appendChild(p);msgs.scrollTop=msgs.scrollHeight;
+    while(msgs.children.length>120)msgs.removeChild(msgs.firstChild);
+  }
+  var topic='cumvault/chat/v1/room';
+  var client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'cv-'+Math.random().toString(16).slice(2),clean:true,connectTimeout:8000});
+  client.on('connect',function(){status.textContent='live';client.subscribe(topic);});
+  client.on('reconnect',function(){status.textContent='reconnecting…';});
+  client.on('error',function(){status.textContent='offline — retrying';});
+  client.on('message',function(t,payload){
+    try{var m=JSON.parse(payload.toString());
+      if(m&&m.name&&m.text)add(String(m.name).slice(0,16),clean(String(m.text).slice(0,240)));
+    }catch(e){}
+  });
+  var last=0;
+  form.onsubmit=function(e){
+    e.preventDefault();
+    var text=input.value.trim();if(!text)return;
+    var now=Date.now();if(now-last<1200){add('','Slow down a sec.',true);return;}last=now;
+    var name=(nameEl.value.trim()||'Guest').slice(0,16);
+    try{localStorage.setItem('cumvault.nick',name);}catch(err){}
+    if(!client.connected){add('','Not connected yet — try again in a moment.',true);return;}
+    client.publish(topic,JSON.stringify({name:name,text:clean(text)}));
+    input.value='';
+  };
+})();
 </script>
 </body>
 </html>
