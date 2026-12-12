@@ -1,0 +1,53 @@
+name: Add v56-v66
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add videos and thumbs
+        run: |
+          python3 - << 'PY'
+          import json, urllib.request, pathlib
+          entries=[
+          ('v56',"My Best Bro is Secretly a Girl - Juniper Ren - Perfect Girlfriend - Alex Adams",'68afd75d97eea','13:29','2.6M',['Tomboy','Best Friend','Petite','POV']),
+          ('v57',"Tomboy Best Friend Proves She's Not Gay - Lucy Foxx - Household Fantasy - Scott Stark",'674285de3e032','17:22','5.7M',['Tomboy','Best Friend','Household Fantasy','POV']),
+          ('v58',"Tomboy Little Step Sister's Fitness Test - Family Therapy - Alex Adams",'6946faccdca42','11:12','3.2M',['Tomboy','Step Sister','Family Therapy','POV']),
+          ('v59',"Tomboy Best Friend Proves She's Not A Lesbian - Addison Vodka - Perfect Girlfriend - Alex Adams",'6a2c02bdd567e','9:53','338K',['Tomboy','Best Friend','Petite','POV']),
+          ('v60',"Sister's Best Friend Wants to Loose Her Virginity - Perfect Girlfriend - Alex Adams & Leana Lovings",'686d4b8ce8c84','23:20','4.1M',['Best Friend','Teen','Perfect Girlfriend','Role Play']),
+          ('v61',"Alone with Sister's Redhead Best Friend - Elly Clutch - Perfect Girlfriend - Alex Adams",'6a400f148ab46','9:44','1.8M',['Best Friend','Petite','Teen','POV']),
+          ('v62',"Blonde Best Friend Cheats On Boyfriend - Briar Riley - Perfect Girlfriend - Alex Adams",'69d3c9fa9d65c','9:18','3.1M',['Best Friend','Petite','Perfect Girlfriend','POV']),
+          ('v63',"I Accidently Had Sex With My Tiny Roommate - Molly Little - Perfect Girlfriend - Alex Adams",'68ef2289dc976','11:00','5.1M',['Petite','Share Bed','Family Therapy','Amateur']),
+          ('v64',"Risky Text to Sister's Hot Friend Pays Off - Jessi Rae - Perfect Girlfriend - Alex Adams",'6a847fbe50a70','9:25','1.1M',['Best Friend','Petite','Teen','POV']),
+          ('v65',"Horny Step Brother Vs Lesbian Step Sister - Lucy Foxx & Lola Valentine - Household Fantasy",'68a352f10877f','17:01','2.2M',['Tomboy','Step Sister','Household Fantasy','Threesome']),
+          ('v66',"Tiny Goth Girlfriend Teaches You How to Fuck - Valerica Steele - Perfect Girlfriend - Alex Adams",'677346ae852f6','23:08','3.8M',['Petite','Perfect Girlfriend','Family Therapy','POV']),
+          ]
+          html=pathlib.Path('index.html').read_text()
+          lines=[]
+          for vid,title,embed,dur,views,cats in entries:
+              if embed in html:
+                  raise SystemExit('duplicate '+embed)
+              req=urllib.request.Request('https://www.pornhub.com/webmasters/video_by_id?id='+embed+'&thumbsize=large',headers={'User-Agent':'Mozilla/5.0'})
+              data=json.load(urllib.request.urlopen(req))
+              thumb=data['video']['thumb']
+              req2=urllib.request.Request(thumb,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.pornhub.com/'})
+              img=urllib.request.urlopen(req2).read()
+              assert len(img)>1000, vid
+              pathlib.Path('thumbs/'+vid+'.jpg').write_bytes(img)
+              cats_js=', '.join(repr(c) for c in cats)
+              lines.append("{id:'"+vid+"',title:"+json.dumps(title)+",embed:'"+embed+"',thumb:'thumbs/"+vid+".jpg',dur:'"+dur+"',views:'"+views+"',cats:["+cats_js+"]}")
+          marker='\n];\n\nconst grid'
+          assert marker in html, 'marker not found'
+          html=html.replace(marker,',\n'+',\n'.join(lines)+marker,1)
+          pathlib.Path('index.html').write_text(html)
+          print('added',len(lines))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html thumbs/
+          git commit -m 'Add original + 10 similar videos v56-v66 with local thumbs'
+          git push
