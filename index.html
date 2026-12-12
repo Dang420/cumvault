@@ -78,8 +78,8 @@
   .gate .no { background:var(--panel); color:var(--text); }
 
 /* live chat trial */
-#chatToggle{position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:60;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-#chatPanel{position:fixed;right:16px;bottom:70px;box-sizing:border-box;z-index:60;width:min(340px,calc(100vw - 32px));height:min(520px,70vh);background:#141414;border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#chatToggle{position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:121;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:700;opacity:.92;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#chatPanel{position:fixed;right:16px;bottom:64px;box-sizing:border-box;z-index:120;width:min(300px,calc(100vw - 32px));height:min(440px,58vh);background:rgba(18,18,20,.92);backdrop-filter:blur(6px);border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #chatPanel.open{display:flex}
 #chatHead{padding:12px 14px;background:#1d1d1d;border-bottom:1px solid #333;font-weight:700;display:flex;justify-content:space-between}
 #chatHead span{color:#ff5c8a}
@@ -93,7 +93,7 @@
 #chatInput{flex:1;min-width:0}
 #chatForm input{background:#222;border:1px solid #444;color:#fff;border-radius:8px;padding:9px}
 #chatSend{background:#e91e63;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
-@media(min-width:1100px){#chatPanel{bottom:70px}}
+@media(min-width:900px){body.chat-open .modal{padding-right:332px}} @media(max-width:899px){body.chat-open .modal{padding-bottom:46vh}}
 </style>
 </head>
 <body>
@@ -169,49 +169,58 @@
 var VIDEOS = [
   { id:"v1", title:"MOMMY'S GIRL - Caring Teen Maddy may gives her Sadden Stepmom Pristine Edge more than a Pillow Fight", dur:"12:00", views:"956K", cats:["Lesbian","Stepmom","MILF","Sapphic","Scissoring"], thumb:"thumbs/v1.jpg", embed:"https://www.pornhub.com/embed/65cd1933ba492" },
   { id:"v2", title:"Movie Night with my 18 Year old Stepdaughter Ends in Licking her Tight and Wet Pussy to Orgasm!", dur:"15:09", views:"883K", cats:["Lesbian","Amateur","Latina","MILF","Step Fantasy"], thumb:"thumbs/v2.jpg", embed:"https://www.pornhub.com/embed/67d3cb018e326" },
-  { id:"v3", title:"Part two of the Hottest POV Lesbian Tribbing and Scissoring", dur:"08:21", views:"5.2M", cats:["Lesbian","POV","Sapphic","Amateur"], thumb:null, embed:"https://www.pornhub.com/embed/695ecdb1c9f49" },
-  { id:"v4", title:"\uD83D\uDE08 Lesbians Hard Fucking at Stalin\u2019s Villa \uD83C\uDF08", dur:"12:26", views:"117K", cats:["Lesbian","Amateur","Sapphic"], thumb:null, embed:"https://www.pornhub.com/embed/6ababb68f3f67" },
+  { id:"v3", title:"Part two of the Hottest POV Lesbian Tribbing and Scissoring", dur:"08:21", views:"5.2M", cats:["Lesbian","POV","Sapphic","Amateur"], thumb:"thumbs/v3.jpg", embed:"https://www.pornhub.com/embed/695ecdb1c9f49" },
+  { id:"v4", title:"\uD83D\uDE08 Lesbians Hard Fucking at Stalin\u2019s Villa \uD83C\uDF08", dur:"12:26", views:"117K", cats:["Lesbian","Amateur","Sapphic"], thumb:"thumbs/v4.jpg", embed:"https://www.pornhub.com/embed/6ababb68f3f67" },
   { id:"v5", title:"Lesbian Stepmother Scissor Fucks her Busty Stepdaughter Celeste Alba & Silvana Lee", dur:"19:52", views:"7.3M", cats:["Lesbian","Stepmom","MILF","Latina"], thumb:"thumbs/v5.jpg", embed:"https://www.pornhub.com/embed/691242a2561a8" },
   { id:"v6", title:"Shy Girl Likes Big Tits Masseuse - Massage Rooms", dur:"15:18", views:"6M", cats:["Lesbian","Massage"], thumb:"thumbs/v6.jpg", embed:"https://www.pornhub.com/embed/689a09d323089" },
   { id:"v7", title:"BABES - Gorgeous Babes Abella Danger & Jill Kassidy make each other Shake and Scream out in Pleasure", dur:"34:12", views:"7.2M", cats:["Lesbian","Toys"], thumb:"thumbs/v7.jpg", embed:"https://www.pornhub.com/embed/66d18a0c7af53" },
   { id:"v8", title:"LESBIANS FULFILLING THE FANTASY OF HAVING SEX AND SCISSORING", dur:"10:46", views:"1.1M", cats:["Lesbian","Latina","POV","Sapphic"], thumb:"thumbs/v8.jpg", embed:"https://www.pornhub.com/embed/66624afd9d148" },
-  { id:"v9", title:"I Love Cuddling with my Girlfriend, but I always end up Humping her Ass", dur:"07:08", views:"338K", cats:["Lesbian","Tribbing","Scissoring","Girlfriend"], thumb:null, embed:"https://www.pornhub.com/embed/6a8137761aca2" },
+  { id:"v9", title:"I Love Cuddling with my Girlfriend, but I always end up Humping her Ass", dur:"07:08", views:"338K", cats:["Lesbian","Tribbing","Scissoring","Girlfriend"], thumb:"thumbs/v9.jpg", embed:"https://www.pornhub.com/embed/6a8137761aca2" },
   { id:"v10", title:"Me and my Step Sister Pantys getting Soaked Wet", dur:"05:05", views:"381K", cats:["Lesbian","Tribbing","Scissoring","Step Fantasy","Amateur"], thumb:"thumbs/v10.jpg", embed:"https://www.pornhub.com/embed/6511878880546" },
   { id:"v11", title:"SHESEDUCEDME Lesbian Massage Critic", dur:"15:01", views:"1.3M", cats:["Lesbian","MILF","Tribbing","Massage"], thumb:"thumbs/v11.jpg", embed:"https://www.pornhub.com/embed/681885bce830c" },
-  { id:"v12", title:"Reaching around Fingering my Wife \uD83C\uDF08 JellyFilledGirls", dur:"07:02", views:"311K", cats:["Lesbian","Amateur","Sapphic","Fingering"], thumb:null, embed:"https://www.pornhub.com/embed/69e7d90ad6e4c" },
-  { id:"v13", title:"She said \u201Cjust Cuddle\u201D\u2026 but I Slowly Pushed my Fingers further until she Completely Gave in", dur:"07:09", views:"104K", cats:["Lesbian","Amateur","Fingering","BBW"], thumb:null, embed:"https://www.pornhub.com/embed/69d3fb9ff2329" },
+  { id:"v12", title:"Reaching around Fingering my Wife \uD83C\uDF08 JellyFilledGirls", dur:"07:02", views:"311K", cats:["Lesbian","Amateur","Sapphic","Fingering"], thumb:"thumbs/v12.jpg", embed:"https://www.pornhub.com/embed/69e7d90ad6e4c" },
+  { id:"v13", title:"She said \u201Cjust Cuddle\u201D\u2026 but I Slowly Pushed my Fingers further until she Completely Gave in", dur:"07:09", views:"104K", cats:["Lesbian","Amateur","Fingering","BBW"], thumb:"thumbs/v13.jpg", embed:"https://www.pornhub.com/embed/69d3fb9ff2329" },
   { id:"v14", title:"RedTube Video 39920391", dur:"--:--", views:"New", cats:[], thumb:null, embed:"https://embed.redtube.com/?id=39920391" },
   { id:"v15", title:"RedTube Video 197335351", dur:"--:--", views:"New", cats:[], thumb:null, embed:"https://embed.redtube.com/?id=197335351" },
-  { id:"v16", title:"PornHub Video 680b0b4598097", dur:"--:--", views:"New", cats:[], thumb:null, embed:"https://www.pornhub.com/embed/680b0b4598097" },
-  { id:"v17", title:"PornHub Video 665d1be8e7c20", dur:"--:--", views:"New", cats:[], thumb:null, embed:"https://www.pornhub.com/embed/665d1be8e7c20" },
-  { id:"v18", title:"HETEROSEXUAL FRIEND COMES HOME FROM a PARTY AND WALKS IN ON HER LESBIAN ROOMMATES", dur:"11:23", views:"1.1M", cats:["Lesbian","Amateur","Latina","MILF"], thumb:null, embed:"https://www.pornhub.com/embed/6ae380f351770" },
-  { id:"v19", title:"THELESBIANEXPERIENCE - Curvy Big Tits Lesbians get their Fuck on (Natasha Nice & Alyx Star)", dur:"23:59", views:"19.7M", cats:["Lesbian","MILF","Scissoring","Fingering"], thumb:null, embed:"https://www.pornhub.com/embed/ph63485e4a58ce4" },
-  { id:"v20", title:"The Lesbian Experience - Kimmy Granger & Mia Malkova Lesbian Lovers", dur:"27:25", views:"3.9M", cats:["Lesbian","Romantic"], thumb:null, embed:"https://www.pornhub.com/embed/ph5c9bc040c5728" },
-  { id:"v21", title:"The Lesbian Experience - Karla Kush & Dani Daniels Tender Pussy Love", dur:"30:00", views:"3.8M", cats:["Lesbian","Romantic","Fingering"], thumb:null, embed:"https://www.pornhub.com/embed/ph5ca51cec532ac" },
-  { id:"v22", title:"GIRLSWAY - Hot Blonde Kenna James Fucks Riley Reid after Discovering the Truth FULL SCENE", dur:"34:44", views:"1.3M", cats:["Lesbian","Fingering"], thumb:null, embed:"https://www.pornhub.com/embed/ph639b7eab907e6" },
-  { id:"v23", title:"LEZ BE BAD - Hailey Rose Earns her Girlfriend Kenna James' Forgiveness with a Hard Strap-On Fucking", dur:"15:34", views:"21.4K", cats:["Lesbian","Toys"], thumb:null, embed:"https://www.pornhub.com/embed/6b0ed89c67e93" },
-  { id:"v24", title:"Best Friends Horny, Fingering her Creamy Pussy", dur:"15:44", views:"1.2M", cats:["Lesbian","Amateur"], thumb:null, embed:"https://www.pornhub.com/embed/6a3bd7c3eeb99" },
-  { id:"v25", title:"I Fucked my best Friend in the Bar Bathroom (Public Lesbian Fisting)", dur:"03:57", views:"693K", cats:["Lesbian","Amateur"], thumb:null, embed:"https://www.pornhub.com/embed/ph6328ccb0d3273" },
-  { id:"v26", title:"DIGITALPLAYGROUND - Detective Angela White can't Resist Tasting Ivy Wolfe's Juicy Pussy", dur:"15:30", views:"676K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/68148bc5ab3e6" },
-  { id:"v27", title:"GIRLSWAY - BIG NATURALS ANGELA WHITE HUGE COMPILATION! WITH ABELLA DANGER, MIA MALKOVA, & LENA PAUL", dur:"1:36:48", views:"251K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/6561985ee7bce" },
-  { id:"v28", title:"GIRLSWAY - Big Naturals Masseuse Angela White tries new things on new Customer during a Nuru Massage", dur:"12:40", views:"3.8M", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/65e562ebdc876" },
-  { id:"v29", title:"ALL GIRL MASSAGE - Hot NURU Masage With Superstar Angela White and Teen Jade Baker FULL SCENE", dur:"45:40", views:"254K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/686b0ec21e7ce" },
-  { id:"v30", title:"NURU MASSAGE - Naturally Stacked Babe Angela White Destroys Kristen Scott's Pussy FULL SCENE", dur:"43:29", views:"2.1M", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/ph637d2e1ba6642" },
-  { id:"v31", title:"ALL GIRL MASSAGE - Sexy Angela White Gives Her New Teen Client Jade Baker A Perfect NURU Massage", dur:"12:36", views:"685K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/67ba8997e72dd" },
-  { id:"v32", title:"NURU MASSAGE - Superstar Angela White Fucks With Her Hot Masseuse Penny Pax PART 1", dur:"27:40", views:"69.4K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/69523d106d81e" },
-  { id:"v33", title:"GIRLSWAY - Stacked Angela White Accidentally Rubs Her Tits On Jade Baker\u2019s Pussy During Nuru Massage", dur:"15:53", views:"44.5K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/6adbf7c9823b8" },
-  { id:"v34", title:"GIRLSWAY - Pervert Big Naturals Masseuse Angela White Wildly Hard Rough Fucks Her Client Keisha Grey", dur:"12:40", views:"4M", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/658799ed3762b" },
-  { id:"v35", title:"Brazzers - Goddesses Luna Star & Angela White Turn A Massage Scene Into A Wild Lesbian Scene", dur:"10:43", views:"12.1M", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/63e2691377f50" },
-  { id:"v36", title:"NuruMassage Busty Queens Angela White And Penny Pax Go Wild", dur:"12:54", views:"736K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/ph60dc057b9126f" },
-  { id:"v37", title:"ADULT TIME - Massage Therapist Angela White Vigorously Scissors With Her Naive Lesbian Client!", dur:"12:40", views:"1.6M", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/65618eebbc895" },
-  { id:"v38", title:"GIRLSWAY - Wild Karla Kush Gets FREE USED By Naughty Masseuse Angela White In Front Of Her Besties", dur:"16:18", views:"154K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/6a6d5bcc39a26" },
-  { id:"v39", title:"Horny Lesbian Music Teacher gives me my FIRST EVER Girl on Girl Experience", dur:"17:03", views:"668K", cats:["Lesbian"], thumb:null, embed:"https://www.pornhub.com/embed/671241c149394" }
+  { id:"v16", title:"PornHub Video 680b0b4598097", dur:"--:--", views:"New", cats:[], thumb:"https://ei.phncdn.com/videos/202504/25/467744135/original/(m=qYM0-G0beaAaGwObaaaa)(mh=JfqE3bV23R_2U90H)0.jpg", embed:"https://www.pornhub.com/embed/680b0b4598097" },
+  { id:"v17", title:"PornHub Video 665d1be8e7c20", dur:"--:--", views:"New", cats:[], thumb:"https://ei.phncdn.com/videos/202406/03/453307532/original/(m=qYI87LZbeaAaGwObaaaa)(mh=uM3-ip9l00WRJbEs)0.jpg", embed:"https://www.pornhub.com/embed/665d1be8e7c20" },
+  { id:"v18", title:"HETEROSEXUAL FRIEND COMES HOME FROM a PARTY AND WALKS IN ON HER LESBIAN ROOMMATES", dur:"11:23", views:"1.1M", cats:["Lesbian","Amateur","Latina","MILF"], thumb:"thumbs/v18.jpg", embed:"https://www.pornhub.com/embed/6ae380f351770" },
+  { id:"v19", title:"THELESBIANEXPERIENCE - Curvy Big Tits Lesbians get their Fuck on (Natasha Nice & Alyx Star)", dur:"23:59", views:"19.7M", cats:["Lesbian","MILF","Scissoring","Fingering"], thumb:"https://ei.phncdn.com/videos/202210/13/417491641/original/(m=qNXSX0XbeaAaGwObaaaa)(mh=QM7CDAtrpbws7FMq)0.jpg", embed:"https://www.pornhub.com/embed/ph63485e4a58ce4" },
+  { id:"v20", title:"The Lesbian Experience - Kimmy Granger & Mia Malkova Lesbian Lovers", dur:"27:25", views:"3.9M", cats:["Lesbian","Romantic"], thumb:"https://ei.phncdn.com/videos/201903/27/215283222/original/(m=q1ZX3PUbeaAaGwObaaaa)(mh=Has2e7T67bjUV1-z)0.jpg", embed:"https://www.pornhub.com/embed/ph5c9bc040c5728" },
+  { id:"v21", title:"The Lesbian Experience - Karla Kush & Dani Daniels Tender Pussy Love", dur:"30:00", views:"3.8M", cats:["Lesbian","Romantic","Fingering"], thumb:"https://ei.phncdn.com/videos/201904/03/216452821/original/(m=qL6PQQUbeaAaGwObaaaa)(mh=QjRCSHVhTxtlBG6-)0.jpg", embed:"https://www.pornhub.com/embed/ph5ca51cec532ac" },
+  { id:"v22", title:"GIRLSWAY - Hot Blonde Kenna James Fucks Riley Reid after Discovering the Truth FULL SCENE", dur:"34:44", views:"1.3M", cats:["Lesbian","Fingering"], thumb:"https://ei.phncdn.com/videos/202212/15/421474681/original/(m=q6JP55XbeaAaGwObaaaa)(mh=S4EiWlNBpFMuWhPu)0.jpg", embed:"https://www.pornhub.com/embed/ph639b7eab907e6" },
+  { id:"v23", title:"LEZ BE BAD - Hailey Rose Earns her Girlfriend Kenna James' Forgiveness with a Hard Strap-On Fucking", dur:"15:34", views:"21.4K", cats:["Lesbian","Toys"], thumb:"thumbs/v23.jpg", embed:"https://www.pornhub.com/embed/6b0ed89c67e93" },
+  { id:"v24", title:"Best Friends Horny, Fingering her Creamy Pussy", dur:"15:44", views:"1.2M", cats:["Lesbian","Amateur"], thumb:"thumbs/v24.jpg", embed:"https://www.pornhub.com/embed/6a3bd7c3eeb99" },
+  { id:"v25", title:"I Fucked my best Friend in the Bar Bathroom (Public Lesbian Fisting)", dur:"03:57", views:"693K", cats:["Lesbian","Amateur"], thumb:"https://ei.phncdn.com/videos/202209/19/415917411/original/(m=eaAaGwObaaaa)(mh=OEDdMk0CAyb4Q9vj)11.jpg", embed:"https://www.pornhub.com/embed/ph6328ccb0d3273" },
+  { id:"v26", title:"DIGITALPLAYGROUND - Detective Angela White can't Resist Tasting Ivy Wolfe's Juicy Pussy", dur:"15:30", views:"676K", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202505/02/468068065/original/(m=q3G9SH0beaAaGwObaaaa)(mh=CIf328wUBp_rJSBj)0.jpg", embed:"https://www.pornhub.com/embed/68148bc5ab3e6" },
+  { id:"v27", title:"GIRLSWAY - BIG NATURALS ANGELA WHITE HUGE COMPILATION! WITH ABELLA DANGER, MIA MALKOVA, & LENA PAUL", dur:"1:36:48", views:"251K", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202311/25/443611391/original/(m=q6H-P2YbeaAaGwObaaaa)(mh=ImerNPBFJ1ZHUEpw)0.jpg", embed:"https://www.pornhub.com/embed/6561985ee7bce" },
+  { id:"v28", title:"GIRLSWAY - Big Naturals Masseuse Angela White tries new things on new Customer during a Nuru Massage", dur:"12:40", views:"3.8M", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202403/04/449050601/original/(m=qV5HS_YbeaAaGwObaaaa)(mh=vEhXDMk2CSaIRYdr)0.jpg", embed:"https://www.pornhub.com/embed/65e562ebdc876" },
+  { id:"v29", title:"ALL GIRL MASSAGE - Hot NURU Masage With Superstar Angela White and Teen Jade Baker FULL SCENE", dur:"45:40", views:"254K", cats:["Lesbian"], thumb:"thumbs/v29.jpg", embed:"https://www.pornhub.com/embed/686b0ec21e7ce" },
+  { id:"v30", title:"NURU MASSAGE - Naturally Stacked Babe Angela White Destroys Kristen Scott's Pussy FULL SCENE", dur:"43:29", views:"2.1M", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202211/22/420044441/original/(m=qMP283XbeaAaGwObaaaa)(mh=wJzH-3pRfbkOK9jn)0.jpg", embed:"https://www.pornhub.com/embed/ph637d2e1ba6642" },
+  { id:"v31", title:"ALL GIRL MASSAGE - Sexy Angela White Gives Her New Teen Client Jade Baker A Perfect NURU Massage", dur:"12:36", views:"685K", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202502/23/464916365/original/(m=q50M57ZbeaAaGwObaaaa)(mh=EOusH0UNmuyw2AS_)0.jpg", embed:"https://www.pornhub.com/embed/67ba8997e72dd" },
+  { id:"v32", title:"NURU MASSAGE - Superstar Angela White Fucks With Her Hot Masseuse Penny Pax PART 1", dur:"27:40", views:"69.4K", cats:["Lesbian"], thumb:"thumbs/v32.jpg", embed:"https://www.pornhub.com/embed/69523d106d81e" },
+  { id:"v33", title:"GIRLSWAY - Stacked Angela White Accidentally Rubs Her Tits On Jade Baker\u2019s Pussy During Nuru Massage", dur:"15:53", views:"44.5K", cats:["Lesbian"], thumb:"thumbs/v33.jpg", embed:"https://www.pornhub.com/embed/6adbf7c9823b8" },
+  { id:"v34", title:"GIRLSWAY - Pervert Big Naturals Masseuse Angela White Wildly Hard Rough Fucks Her Client Keisha Grey", dur:"12:40", views:"4M", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202312/24/445311691/original/(m=q39-14YbeaAaGwObaaaa)(mh=Jt1Th48o9o9M8-cg)0.jpg", embed:"https://www.pornhub.com/embed/658799ed3762b" },
+  { id:"v35", title:"Brazzers - Goddesses Luna Star & Angela White Turn A Massage Scene Into A Wild Lesbian Scene", dur:"10:43", views:"12.1M", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202302/07/424988401/original/(m=qTOYL_XbeaAaGwObaaaa)(mh=rHW-5dmM99ObEig0)0.jpg", embed:"https://www.pornhub.com/embed/63e2691377f50" },
+  { id:"v36", title:"NuruMassage Busty Queens Angela White And Penny Pax Go Wild", dur:"12:54", views:"736K", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202106/30/390428431/original/(m=qV2_4TWbeaAaGwObaaaa)(mh=N-2JjyuW2DjawHZg)0.jpg", embed:"https://www.pornhub.com/embed/ph60dc057b9126f" },
+  { id:"v37", title:"ADULT TIME - Massage Therapist Angela White Vigorously Scissors With Her Naive Lesbian Client!", dur:"12:40", views:"1.6M", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202311/25/443610381/original/(m=q645K2YbeaAaGwObaaaa)(mh=wg2QL83DUMyp4dXT)0.jpg", embed:"https://www.pornhub.com/embed/65618eebbc895" },
+  { id:"v38", title:"GIRLSWAY - Wild Karla Kush Gets FREE USED By Naughty Masseuse Angela White In Front Of Her Besties", dur:"16:18", views:"154K", cats:["Lesbian"], thumb:"thumbs/v38.jpg", embed:"https://www.pornhub.com/embed/6a6d5bcc39a26" },
+  { id:"v39", title:"Horny Lesbian Music Teacher gives me my FIRST EVER Girl on Girl Experience", dur:"17:03", views:"668K", cats:["Lesbian"], thumb:"https://ei.phncdn.com/videos/202410/18/459308041/original/(m=qUMLLXZbeaAaGwObaaaa)(mh=oEjCOIwuSmLjOZFs)0.jpg", embed:"https://www.pornhub.com/embed/671241c149394" },
+  { id:"v40", title:"Cute Short HairFucks Step-Dad and Keeps it a Secret", dur:"19:31", views:"1.7M", cats:["Tomboy"], thumb:"https://ei.phncdn.com/videos/202202/25/403709691/original/(m=eafTGgaaaa)(mh=JXi6a9lMO6KqT85T)9.jpg", embed:"https://www.pornhub.com/embed/ph621938ce59bc9" },
+  { id:"v41", title:"Short Haired Tomboy Fucks and Rides like a Good Girl", dur:"10:00", views:"750K", cats:["Tomboy"], thumb:"https://ei.phncdn.com/videos/202406/28/454446241/original/(m=eafTGgaaaa)(mh=utVTBDfw-TNbRm_B)3.jpg", embed:"https://www.pornhub.com/embed/667e0c52de181" },
+  { id:"v42", title:"sexy shorthair tomboy fucked hard without condom and loud moaning plowcam compilation \u2661", dur:"7:03", views:"744K", cats:["Tomboy"], thumb:"https://ei.phncdn.com/videos/202411/14/460493851/thumbs_21/(m=eafTGgaaaa)(mh=Uq6GjLbL6sYi8T-t)8.jpg", embed:"https://www.pornhub.com/embed/673546be107a2" },
+  { id:"v44", title:"My Best Bro is Secretly a Tomboy - Perfect Girlfriend - Alex Adams", dur:"13:29", views:"1.9M", cats:["Tomboy"], thumb:"thumbs/v44.jpg", embed:"https://www.pornhub.com/embed/6901867da23b6" },
+  { id:"v45", title:"Tomboy Step Sister & The Secret Video - Family Therapy - Alex Adams", dur:"14:54", views:"1.3M", cats:["Tomboy"], thumb:"thumbs/v45.jpg", embed:"https://www.pornhub.com/embed/68f1bc0463e63" },
+  { id:"v46", title:"Tomboy Best Friend Proves She's Not a Lesbian - Addison Vodka - Perfect Girlfriend - Alex Adams", dur:"13:45", views:"11.2M", cats:["Tomboy"], thumb:"https://ei.phncdn.com/videos/202404/18/451221931/thumbs_42/(m=eafTGgaaaa)(mh=9x9LnS1kGXC7Y5Ut)13.jpg", embed:"https://www.pornhub.com/embed/66206cdc0c6e9" },
+  { id:"v47", title:"Tomboy Best Friend Proves She's Not Lesbian ~ Abbie Sykes ~ Household Fantasy ~ Scott Stark", dur:"14:56", views:"2.7M", cats:["Tomboy"], thumb:"thumbs/v47.jpg", embed:"https://www.pornhub.com/embed/6959a2c8f196c" },
+  { id:"v48", title:"Tomboy Best Friend Proves She's Not Gay ~ Lucy Foxx ~ Household Fantasy ~ Scott Stark", dur:"16:21", views:"904K", cats:["Tomboy"], thumb:"thumbs/v48.jpg", embed:"https://www.pornhub.com/embed/6a55907b0ed7a" },
+  { id:"v49", title:"Home Alone with Tomboy Step Sister - Lola Grant - Anal Therapy - Alex Adams", dur:"9:45", views:"516K", cats:["Tomboy"], thumb:"thumbs/v49.jpg", embed:"https://www.pornhub.com/embed/6ae93337c96f1" }
 ];
 // NOTE: 2 videos from the old site are NOT in this list — their embeds are unknown:
 // "Lesbian Scissoring Squirt Fest" (22:45) and "Hentai Tokyo Night Fantasy" (18:20).
 // Add them once their embed URLs are found.
 
-var FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys"];
+var FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy"];
 var currentFilter = "All";
 var favsOnly = false;
 var query = "";
@@ -339,7 +348,7 @@ render();
       nameEl=document.getElementById('chatName'),input=document.getElementById('chatInput'),
       status=document.getElementById('chatStatus');
   try{nameEl.value=localStorage.getItem('cumvault.nick')||'';}catch(e){}
-  toggle.onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus();};
+  toggle.onclick=function(){panel.classList.toggle('open');document.body.classList.toggle('chat-open',panel.classList.contains('open'));if(panel.classList.contains('open'))input.focus();};
   var bad=['nigger','nigga','faggot','retard','kike','spic','chink','tranny'];
   function clean(s){var o=s;bad.forEach(function(w){o=o.replace(new RegExp(w,'gi'),'***');});return o;}
   function add(name,text,sys){
