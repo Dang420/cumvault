@@ -1,0 +1,88 @@
+name: find-tomboy
+on: [workflow_dispatch, push]
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Search Pornhub API
+        run: |
+          python3 - << 'PY'
+          import json,re,urllib.request,urllib.parse,difflib,math
+          UA={'User-Agent':'Mozilla/5.0'}
+          def get(u):
+              req=urllib.request.Request(u,headers=UA)
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  return r.status,r.read().decode('utf-8','ignore')
+          idx=open('index.html').read()
+          existing=set(re.findall(r'embed/([A-Za-z0-9]+)',idx))
+          ex_titles=[t.lower() for t in re.findall(r'title:"([^"]+)"',idx)]
+          print('EXISTING',len(existing),sorted(existing)[-5:])
+          bad=['ebony','black','bbc','interracial','african','dildo','sex toy','fleshlight','vibrator','strap-on','strapon','futa','chastity','pegging','toy','cage']
+          badstars={'juniper ren','addison vodka','lucy foxx','lucy fox','abbie sykes'}
+          def norm(s): return re.sub(r'[^a-z0-9 ]',' ',s.lower()).split()
+          def check(v,forced=False):
+              title=v.get('title',''); tl=title.lower()
+              tags=[x.get('tag_name','') for x in v.get('tags',[])]
+              cats=[x.get('category','') for x in v.get('categories',[])]
+              stars=[x.get('pornstar_name','') for x in v.get('pornstars',[])]
+              hay=' | '.join([tl]+tags+cats+stars).lower()
+              reasons=[]
+              if v.get('video_id') in existing: reasons.append('dup-id')
+              for b in bad:
+                  if re.search(r'\b'+re.escape(b)+r'\b',hay): reasons.append('bad:'+b)
+              if any(s.lower() in badstars for s in stars): reasons.append('dup-performer-scene')
+              if not forced:
+                  if 'tomboy' not in tl: reasons.append('no-tomboy')
+                  if not any(k in tl for k in ['best friend','bestfriend','bestie','bro','homie','bff','roommate']): reasons.append('no-friend')
+                  for et in ex_titles:
+                      if difflib.SequenceMatcher(None,' '.join(norm(tl)),' '.join(norm(et))).ratio()>0.72:
+                          reasons.append('similar-existing:'+et); break
+              return reasons,tags,cats,stars
+          def dur(s):
+              p=[int(x) for x in s.split(':')]; return sum(x*60**(len(p)-1-i) for i,x in enumerate(p))
+          def embed(vid):
+              try:
+                  st,body=get('https://www.pornhub.com/embed/'+vid)
+                  low=body.lower()
+                  return st,len(body),('unavailable' in low or 'not available' in low or 'removed' in low),vid.lower() in low
+              except Exception as e:
+                  return 'ERR',str(e),'',''
+          # forced user pick
+          try:
+              st,body=get('https://www.pornhub.com/webmasters/video_by_id?id=686098779bb25&thumbsize=medium')
+              print('FORCED_RAW',body[:2000])
+              v=json.loads(body).get('video',json.loads(body))
+              print('FORCED_CHECK',check(v,True),'EMBED',embed('686098779bb25'))
+          except Exception as e:
+              print('FORCED_ERR',e,'EMBED',embed('686098779bb25'))
+          queries=['my best bro is secretly a girl','thought my homie was a guy','my homie is a girl tomboy','tomboy best friend','tomboy bestie','creampie me bro tomboy best friend','tomboy best friend confesses','tomboy best friend dresses up as a girl','tomboy best friend proves','tomboy roommate best friend','your tomboy best friend needs you','tomboy bestie confesses']
+          pool={}
+          for q in queries:
+              for page in (1,2):
+                  u='https://www.pornhub.com/webmasters/search?'+urllib.parse.urlencode({'search':q,'thumbsize':'medium','page':page})
+                  try:
+                      st,body=get(u); data=json.loads(body).get('videos',[])
+                  except Exception as e:
+                      print('QUERY_ERR',q,page,e); continue
+                  for v in data: pool[v['video_id']]=v
+              print('QUERY',q,'pool',len(pool))
+          out=[]
+          for v in pool.values():
+              reasons,tags,cats,stars=check(v)
+              if reasons: continue
+              if dur(v.get('duration','0:00'))<180: continue
+              if int(v.get('views',0))<5000: continue
+              tl=v['title'].lower(); score=math.log10(int(v['views']))
+              for k,w in [('secretly',50),('homie',50),('thought',50),('bro',40),('dresses up as a girl',40),('not a lesbian',30),('not lesbian',30),('not gay',30),('proves',25),('confess',20),('best friend',10),('bestie',10),('roommate',5)]:
+                  if k in tl: score+=w
+              if 'asmr' in tl or 'audio' in tl: score-=3
+              out.append((score,v,tags,cats,stars))
+          out.sort(key=lambda x:-x[0])
+          print('CANDIDATES',len(out))
+          for score,v,tags,cats,stars in out[:40]:
+              print(f"{score:.1f} {v['video_id']} {v['duration']} views={v['views']} rating={v.get('rating')} title={v['title']!r} stars={stars} cats={cats} tags={tags} thumb={v.get('default_thumb')}")
+          print('EMBED_TOP')
+          for score,v,tags,cats,stars in out[:15]:
+              print(v['video_id'],embed(v['video_id']))
+          PY
