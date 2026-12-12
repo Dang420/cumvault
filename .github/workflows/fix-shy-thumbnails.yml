@@ -1,0 +1,35 @@
+name: Fix shy thumbnails
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/fix-shy-thumbnails.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point v52 and v54 thumbnails to local files
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text()
+          s = s.replace('https://ei.phncdn.com/videos/202506/05/469841265/original/(m=eafTGaaaaa)(mh=0BOrOvz209MSeD3k)12.jpg', 'thumbs/v52.jpg')
+          s = s.replace('https://ei.phncdn.com/videos/202406/07/453525431/thumbs_5/(m=eafTGaaaaa)(mh=6r2OX26GQHR1rO7Q)12.jpg', 'thumbs/v54.jpg')
+          p.write_text(s)
+          PY
+          grep -o 'thumbs/v5[0-9].jpg' index.html | sort | uniq -c
+          git diff --stat
+      - name: Commit fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Fix shy tomboy thumbnails"
+          git push
