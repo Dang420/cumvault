@@ -1,0 +1,32 @@
+name: thumbs-batch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download thumbnails
+        run: |
+          mkdir -p thumbs
+          curl -fL -o thumbs/v3.jpg 'https://pix-fl.phncdn.com/c6371/videos/202601/07/35165705/original_35165705.mp4/plain/ex:1:no/bg:0:0:0/rs:fit:640:360/vts:325?hdnea=st=1797057137~exp=1797143537~hdl=-1~hmac=f0ba3a546620325023f87fd02c579b54a7a3bc76'
+          curl -fL -o thumbs/v4.jpg 'https://pix-cdn77.phncdn.com/c6371/videos/202609/28/63971765/original_63971765.mov/plain/ex:1:no/bg:0:0:0/rs:fit:640:360/vts:449?hash=dQAJW7Do38IdtyU04yrrjj0Bx8A=&validto=1797143543'
+          curl -fL -o thumbs/v9.jpg 'https://pix-cdn77.phncdn.com/c6371/videos/202608/16/59131745/original_59131745.mov/plain/ex:1:no/bg:0:0:0/rs:fit:640:360/vts:299?hash=Qjc18aJ8f6O2bHfftjfygjnMg4I=&validto=1797143549'
+          curl -fL -o thumbs/v12.jpg 'https://pix-cdn77.phncdn.com/c6371/videos/202604/21/46005325/original_46005325.mov/plain/ex:1:no/bg:0:0:0/rs:fit:640:360/vts:325?hash=3Gx8T8R9bjRSb3_Vx14hg1dkHU0=&validto=1797143556'
+          curl -fL -o thumbs/v13.jpg 'https://pix-fl.phncdn.com/c6371/videos/202604/06/44520445/original_44520445.mov/plain/ex:1:no/bg:0:0:0/rs:fit:640:360/vts:299?hdnea=st=1797057164~exp=1797143564~hdl=-1~hmac=f4a2ad638b593f2b812323f37b09639a5c955c99'
+          curl -fL -o thumbs/v18.jpg 'https://pix-fl.phncdn.com/c6541/videos/202610/29/67240385/original/01a193cf-9981-74e2-8985-7336ca088f3a.png/plain/rs:fit:640:360?hdnea=st=1797057177~exp=1797143577~hdl=-1~hmac=2f6ec23a3ab5feaee7189e50b8ebc0d44df8a2ad'
+          curl -fL -o thumbs/v23.jpg 'https://pix-fl.phncdn.com/c6541/videos/202612/01/71196175/original/01a23200-919c-7578-b6e9-44a1ac0648d3.jpg/plain/rs:fit:640:360?hdnea=st=1797057249~exp=1797143649~hdl=-1~hmac=9bb25bbdfc430ede3afd2c4a88686e67c11d6b23'
+          curl -fL -o thumbs/v24.jpg 'https://pix-fl.phncdn.com/c6251/videos/202606/24/53251065/original/019ef9d5-2bff-7a31-855e-b17398c67243.png/plain/rs:fit:640:360?hdnea=st=1797057258~exp=1797143658~hdl=-1~hmac=00210e3951bb0ca6717253bdc3c00b19f011e473'
+          curl -fL -o thumbs/v29.jpg 'https://pix-fl.phncdn.com/c6251/videos/202507/07/14653505/original/0197e5b2-4b23-75a9-bb0f-996e41b61890.jpg/plain/rs:fit:640:360?hdnea=st=1797057300~exp=1797143700~hdl=-1~hmac=9787b4f7d8f014158485cef6fa8e023252d4be9e'
+          curl -fL -o thumbs/v32.jpg 'https://pix-cdn77.phncdn.com/c6251/videos/202512/29/34158765/original/019b8f49-94f0-7dd5-9ec7-2d1eabdc75df.jpg/plain/rs:fit:640:360?hash=lCli8u6TO4dMwRuwIo89j9-FCIc=&validto=1797143725'
+          curl -fL -o thumbs/v33.jpg 'https://pix-cdn77.phncdn.com/c6541/videos/202610/24/66811765/original/01a1a4b6-5649-7852-a326-8b0c71ddae43.jpg/plain/rs:fit:640:360?hash=dj5jL2SCiPsxpxNJ1pR83RRS4V0=&validto=1797143732'
+          curl -fL -o thumbs/v38.jpg 'https://pix-cdn77.phncdn.com/c6251/videos/202608/01/57391915/original/019fc87f-07fb-7877-8520-206ca6ac925c.png/plain/rs:fit:640:360?hash=subSEAuE7fSbuaK_kAXkS0ojm7M=&validto=1797143797'
+          ls -l thumbs/v3.jpg thumbs/v4.jpg thumbs/v9.jpg thumbs/v12.jpg thumbs/v13.jpg thumbs/v18.jpg thumbs/v23.jpg thumbs/v24.jpg thumbs/v29.jpg thumbs/v32.jpg thumbs/v33.jpg thumbs/v38.jpg
+      - name: Commit thumbnails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add thumbs/v3.jpg thumbs/v4.jpg thumbs/v9.jpg thumbs/v12.jpg thumbs/v13.jpg thumbs/v18.jpg thumbs/v23.jpg thumbs/v24.jpg thumbs/v29.jpg thumbs/v32.jpg thumbs/v33.jpg thumbs/v38.jpg
+          git commit -m "Add thumbnails batch"
+          git push
