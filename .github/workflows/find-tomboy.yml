@@ -20,7 +20,8 @@ jobs:
           picks=[('v67','686098779bb25'),('v68','699645128b553'),('v69','6a19edc321f0b'),('v70','69191dc6e9820'),('v71','695c947161980'),('v72','6871585219b84'),('v73','6853063022d7c'),('v74','67b7d29aeb452'),('v75','669875beec2da'),('v76','648769b336ff2')]
           idx=open('index.html').read()
           existing=set(re.findall(r'embed/([A-Za-z0-9]+)',idx))
-          before=len(re.findall(r'\{id:"v\d+"',idx))
+          pat=r"\{id:['\"]v\d+['\"]"
+          before=len(re.findall(pat,idx))
           print('BEFORE entries',before,'unique embeds',len(existing))
           assert before==65,before
           bad=['ebony','black','bbc','interracial','african','dildo','sex toy','fleshlight','vibrator','strap-on','strapon','futa','chastity','pegging','toy']
@@ -52,13 +53,14 @@ jobs:
                   for label,keys in [('Creampie',['creampie']),('Blowjob',['blowjob']),('POV',['pov']),('Roleplay',['roleplay']),('Petite',['petite']),('Small Tits',['small tits']),('Amateur',['amateur'])]:
                       if any(k in hay for k in keys) and label not in ec and len(ec)<6: ec.append(label)
               entries.append('{id:'+json.dumps(vid)+',title:'+json.dumps(title)+',thumb:'+json.dumps('thumbs/'+vid+'.jpg')+',embed:'+json.dumps('https://www.pornhub.com/embed/'+ph)+',cats:'+json.dumps(ec)+'}')
-          pos=idx.rfind('{id:"v66"')
-          assert pos>0
+          m=re.search(r"\{id:['\"]v66['\"]",idx)
+          assert m
+          pos=m.start()
           end=idx.find('\n];',pos)
-          assert end>pos
+          assert end>pos,idx[pos:pos+500]
           sep='' if idx[pos:end].rstrip().endswith(',') else ','
           new=idx[:end]+sep+'\n'+',\n'.join(entries)+idx[end:]
-          after=len(re.findall(r'\{id:"v\d+"',new))
+          after=len(re.findall(pat,new))
           print('AFTER entries',after)
           assert after==75,after
           for vid,ph in picks: assert new.count(ph)==1
