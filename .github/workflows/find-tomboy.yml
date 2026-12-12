@@ -1,88 +1,72 @@
-name: find-tomboy
-on: [workflow_dispatch, push]
+name: add-tomboy-v67-v76
+on: [push]
+permissions:
+  contents: write
 jobs:
-  find:
+  add:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Search Pornhub API
+      - name: Add videos and thumbnails
         run: |
           python3 - << 'PY'
-          import json,re,urllib.request,urllib.parse,difflib,math
+          import json,re,os,urllib.request
           UA={'User-Agent':'Mozilla/5.0'}
-          def get(u):
+          def getb(u):
               req=urllib.request.Request(u,headers=UA)
               with urllib.request.urlopen(req,timeout=30) as r:
-                  return r.status,r.read().decode('utf-8','ignore')
+                  return r.status,r.read()
+          picks=[('v67','686098779bb25'),('v68','699645128b553'),('v69','6a19edc321f0b'),('v70','69191dc6e9820'),('v71','695c947161980'),('v72','6871585219b84'),('v73','6853063022d7c'),('v74','67b7d29aeb452'),('v75','669875beec2da'),('v76','648769b336ff2')]
           idx=open('index.html').read()
           existing=set(re.findall(r'embed/([A-Za-z0-9]+)',idx))
-          ex_titles=[t.lower() for t in re.findall(r'title:"([^"]+)"',idx)]
-          print('EXISTING',len(existing),sorted(existing)[-5:])
-          bad=['ebony','black','bbc','interracial','african','dildo','sex toy','fleshlight','vibrator','strap-on','strapon','futa','chastity','pegging','toy','cage']
-          badstars={'juniper ren','addison vodka','lucy foxx','lucy fox','abbie sykes'}
-          def norm(s): return re.sub(r'[^a-z0-9 ]',' ',s.lower()).split()
-          def check(v,forced=False):
-              title=v.get('title',''); tl=title.lower()
+          before=len(re.findall(r'\{id:"v\d+"',idx))
+          print('BEFORE entries',before,'unique embeds',len(existing))
+          assert before==65,before
+          bad=['ebony','black','bbc','interracial','african','dildo','sex toy','fleshlight','vibrator','strap-on','strapon','futa','chastity','pegging','toy']
+          entries=[]
+          for vid,ph in picks:
+              assert ph not in existing,ph
+              st,body=getb('https://www.pornhub.com/webmasters/video_by_id?id='+ph+'&thumbsize=medium')
+              v=json.loads(body)['video']
+              title=re.sub(r'\s+',' ',''.join(c for c in v['title'] if ord(c)<128)).strip(' -|')
               tags=[x.get('tag_name','') for x in v.get('tags',[])]
               cats=[x.get('category','') for x in v.get('categories',[])]
               stars=[x.get('pornstar_name','') for x in v.get('pornstars',[])]
-              hay=' | '.join([tl]+tags+cats+stars).lower()
-              reasons=[]
-              if v.get('video_id') in existing: reasons.append('dup-id')
-              for b in bad:
-                  if re.search(r'\b'+re.escape(b)+r'\b',hay): reasons.append('bad:'+b)
-              if any(s.lower() in badstars for s in stars): reasons.append('dup-performer-scene')
-              if not forced:
-                  if 'tomboy' not in tl: reasons.append('no-tomboy')
-                  if not any(k in tl for k in ['best friend','bestfriend','bestie','bro','homie','bff','roommate']): reasons.append('no-friend')
-                  for et in ex_titles:
-                      if difflib.SequenceMatcher(None,' '.join(norm(tl)),' '.join(norm(et))).ratio()>0.72:
-                          reasons.append('similar-existing:'+et); break
-              return reasons,tags,cats,stars
-          def dur(s):
-              p=[int(x) for x in s.split(':')]; return sum(x*60**(len(p)-1-i) for i,x in enumerate(p))
-          def embed(vid):
-              try:
-                  st,body=get('https://www.pornhub.com/embed/'+vid)
-                  low=body.lower()
-                  return st,len(body),('unavailable' in low or 'not available' in low or 'removed' in low),vid.lower() in low
-              except Exception as e:
-                  return 'ERR',str(e),'',''
-          # forced user pick
-          try:
-              st,body=get('https://www.pornhub.com/webmasters/video_by_id?id=686098779bb25&thumbsize=medium')
-              print('FORCED_RAW',body[:2000])
-              v=json.loads(body).get('video',json.loads(body))
-              print('FORCED_CHECK',check(v,True),'EMBED',embed('686098779bb25'))
-          except Exception as e:
-              print('FORCED_ERR',e,'EMBED',embed('686098779bb25'))
-          queries=['my best bro is secretly a girl','thought my homie was a guy','my homie is a girl tomboy','tomboy best friend','tomboy bestie','creampie me bro tomboy best friend','tomboy best friend confesses','tomboy best friend dresses up as a girl','tomboy best friend proves','tomboy roommate best friend','your tomboy best friend needs you','tomboy bestie confesses']
-          pool={}
-          for q in queries:
-              for page in (1,2):
-                  u='https://www.pornhub.com/webmasters/search?'+urllib.parse.urlencode({'search':q,'thumbsize':'medium','page':page})
-                  try:
-                      st,body=get(u); data=json.loads(body).get('videos',[])
-                  except Exception as e:
-                      print('QUERY_ERR',q,page,e); continue
-                  for v in data: pool[v['video_id']]=v
-              print('QUERY',q,'pool',len(pool))
-          out=[]
-          for v in pool.values():
-              reasons,tags,cats,stars=check(v)
-              if reasons: continue
-              if dur(v.get('duration','0:00'))<180: continue
-              if int(v.get('views',0))<5000: continue
-              tl=v['title'].lower(); score=math.log10(int(v['views']))
-              for k,w in [('secretly',50),('homie',50),('thought',50),('bro',40),('dresses up as a girl',40),('not a lesbian',30),('not lesbian',30),('not gay',30),('proves',25),('confess',20),('best friend',10),('bestie',10),('roommate',5)]:
-                  if k in tl: score+=w
-              if 'asmr' in tl or 'audio' in tl: score-=3
-              out.append((score,v,tags,cats,stars))
-          out.sort(key=lambda x:-x[0])
-          print('CANDIDATES',len(out))
-          for score,v,tags,cats,stars in out[:40]:
-              print(f"{score:.1f} {v['video_id']} {v['duration']} views={v['views']} rating={v.get('rating')} title={v['title']!r} stars={stars} cats={cats} tags={tags} thumb={v.get('default_thumb')}")
-          print('EMBED_TOP')
-          for score,v,tags,cats,stars in out[:15]:
-              print(v['video_id'],embed(v['video_id']))
+              hay=' | '.join([title]+tags+cats+stars).lower()
+              hits=[b for b in bad if re.search(r'\b'+re.escape(b)+r'\b',hay)]
+              assert not hits,(ph,hits,title,tags,cats)
+              st,eb=getb('https://www.pornhub.com/embed/'+ph)
+              et=eb.decode('utf-8','ignore').lower()
+              markers=[m for m in ['flashvars','mediadefinitions','videoplayer','player'] if m in et]
+              print(vid,ph,'embed_status',st,'embed_len',len(eb),'markers',markers,'title',title,'stars',stars,'cats',cats,'tags',tags)
+              assert st==200 and len(eb)>20000 and markers,(ph,st,len(eb),markers)
+              st,thumb=getb(v['default_thumb'])
+              assert st==200 and len(thumb)>5000 and thumb[:2]==b'\xff\xd8',(ph,st,len(thumb))
+              os.makedirs('thumbs',exist_ok=True)
+              open('thumbs/'+vid+'.jpg','wb').write(thumb)
+              if vid=='v67':
+                  ec=['Tomboy','Petite','Small Tits','Creampie','Roleplay']
+              else:
+                  ec=['Tomboy','Best Friend','ASMR']
+                  for label,keys in [('Creampie',['creampie']),('Blowjob',['blowjob']),('POV',['pov']),('Roleplay',['roleplay']),('Petite',['petite']),('Small Tits',['small tits']),('Amateur',['amateur'])]:
+                      if any(k in hay for k in keys) and label not in ec and len(ec)<6: ec.append(label)
+              entries.append('{id:'+json.dumps(vid)+',title:'+json.dumps(title)+',thumb:'+json.dumps('thumbs/'+vid+'.jpg')+',embed:'+json.dumps('https://www.pornhub.com/embed/'+ph)+',cats:'+json.dumps(ec)+'}')
+          pos=idx.rfind('{id:"v66"')
+          assert pos>0
+          end=idx.find('\n];',pos)
+          assert end>pos
+          sep='' if idx[pos:end].rstrip().endswith(',') else ','
+          new=idx[:end]+sep+'\n'+',\n'.join(entries)+idx[end:]
+          after=len(re.findall(r'\{id:"v\d+"',new))
+          print('AFTER entries',after)
+          assert after==75,after
+          for vid,ph in picks: assert new.count(ph)==1
+          open('index.html','w').write(new)
+          print('\n'.join(entries))
           PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html thumbs/v67.jpg thumbs/v68.jpg thumbs/v69.jpg thumbs/v70.jpg thumbs/v71.jpg thumbs/v72.jpg thumbs/v73.jpg thumbs/v74.jpg thumbs/v75.jpg thumbs/v76.jpg
+          git commit -m 'Add 10 tomboy best-friend videos v67-v76'
+          git push
