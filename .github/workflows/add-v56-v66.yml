@@ -10,7 +10,7 @@ jobs:
       - name: Add videos and thumbs
         run: |
           python3 - << 'PY'
-          import json, urllib.request, pathlib
+          import json, urllib.request, pathlib, re
           entries=[
           ('v56',"My Best Bro is Secretly a Girl - Juniper Ren - Perfect Girlfriend - Alex Adams",'68afd75d97eea','13:29','2.6M',['Tomboy','Best Friend','Petite','POV']),
           ('v57',"Tomboy Best Friend Proves She's Not Gay - Lucy Foxx - Household Fantasy - Scott Stark",'674285de3e032','17:22','5.7M',['Tomboy','Best Friend','Household Fantasy','POV']),
@@ -36,11 +36,14 @@ jobs:
               img=urllib.request.urlopen(req2).read()
               assert len(img)>1000, vid
               pathlib.Path('thumbs/'+vid+'.jpg').write_bytes(img)
-              cats_js=', '.join(repr(c) for c in cats)
-              lines.append("{id:'"+vid+"',title:"+json.dumps(title)+",embed:'"+embed+"',thumb:'thumbs/"+vid+".jpg',dur:'"+dur+"',views:'"+views+"',cats:["+cats_js+"]}")
-          marker='\n];\n\nconst grid'
-          assert marker in html, 'marker not found'
-          html=html.replace(marker,',\n'+',\n'.join(lines)+marker,1)
+              lines.append('{ id:'+json.dumps(vid)+', title:'+json.dumps(title)+', dur:'+json.dumps(dur)+', views:'+json.dumps(views)+', cats:'+json.dumps(cats)+', thumb:'+json.dumps('thumbs/'+vid+'.jpg')+', embed:'+json.dumps('https://www.pornhub.com/embed/'+embed)+' },')
+          idx=html.index('"v55"')
+          m=re.search(r'\n\];',html[idx:])
+          assert m, 'array end not found'
+          pos=idx+m.start()
+          before=html[:pos].rstrip()
+          sep='' if before.endswith(',') else ','
+          html=before+sep+chr(10)+chr(10).join(lines)+html[pos:]
           pathlib.Path('index.html').write_text(html)
           print('added',len(lines))
           PY
