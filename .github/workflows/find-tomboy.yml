@@ -12,21 +12,21 @@ jobs:
         run: |
           python3 - << 'PY'
           import json,re,os,time,urllib.request
-          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept':'application/json,text/html,*/*'}
-          def getb(u,expect_json=False):
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept':'application/json,text/html,image/*,*/*','Referer':'https://www.pornhub.com/'}
+          def getb(u,expect_json=False,attempts=6):
               last=None
-              for attempt in range(6):
+              for attempt in range(attempts):
                   try:
                       req=urllib.request.Request(u,headers=UA)
                       with urllib.request.urlopen(req,timeout=30) as r:
                           body=r.read()
                           if expect_json and not body.lstrip().startswith(b'{'):
-                              print('NONJSON attempt',attempt,r.status,body[:300])
+                              print('NONJSON attempt',attempt,r.status,body[:200])
                               last=body; time.sleep(8); continue
                           return r.status,body
                   except Exception as e:
-                      print('GETERR attempt',attempt,u,e); last=e; time.sleep(8)
-              raise RuntimeError('get failed '+u+' '+repr(last)[:300])
+                      print('GETERR attempt',attempt,u,e); last=e; time.sleep(3)
+              raise RuntimeError('get failed '+u+' '+repr(last)[:200])
           def fmtviews(n):
               n=int(n)
               if n>=1000000: return ('%.1f'%(n/1000000)).rstrip('0').rstrip('.')+'M'
@@ -57,8 +57,18 @@ jobs:
               markers=[m for m in ['flashvars','mediadefinitions','videoplayer','player'] if m in et]
               print(vid,ph,'embed_status',st,'embed_len',len(eb),'markers',markers,'title',title,'dur',v.get('duration'),'views',v.get('views'),'stars',stars,'cats',cats,'tags',tags)
               assert st==200 and len(eb)>20000 and markers,(ph,st,len(eb),markers)
-              st,thumb=getb(v['default_thumb'])
-              assert st==200 and len(thumb)>5000 and thumb[:2]==b'\xff\xd8',(ph,st,len(thumb))
+              thumb=None
+              cand=[v.get('default_thumb','')]+[t.get('src','') for t in v.get('thumbs',[])]
+              cand=sorted(set(c for c in cand if c),key=lambda c:(0 if 'ei.phncdn' in c else 1,len(c)))
+              print('thumb candidates',cand[:5])
+              for cu in cand:
+                  try:
+                      st,tb=getb(cu,attempts=2)
+                      if st==200 and len(tb)>5000 and tb[:2]==b'\xff\xd8':
+                          thumb=tb; print('thumb ok',cu,len(tb)); break
+                  except Exception as e:
+                      print('thumb fail',cu,e)
+              assert thumb,ph
               os.makedirs('thumbs',exist_ok=True)
               open('thumbs/'+vid+'.jpg','wb').write(thumb)
               if vid=='v67':
