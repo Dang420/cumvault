@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Probe RedTube and fix thumbs
+      - name: Download RedTube thumbs and update index
         run: |
           python3 <<'PY'
           import json, re, os, sys, urllib.request, urllib.error
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
           def fetch(url, ref='https://www.redtube.com/'):
-              req=urllib.request.Request(url, headers={'User-Agent':UA,'Referer':ref,'Accept':'text/html,application/json,image/*,*/*','Accept-Language':'en-US,en;q=0.9','Cookie':'age_verified=1; ageVerified=1; RTA=1'})
+              req=urllib.request.Request(url, headers={'User-Agent':UA,'Referer':ref,'Accept':'text/html,application/json,image/avif,image/webp,image/*,*/*;q=0.8','Accept-Language':'en-US,en;q=0.9','Cookie':'age_verified=1; ageVerified=1; RTA=1'})
               try:
                   with urllib.request.urlopen(req, timeout=30) as r:
                       return r.status, r.geturl(), r.headers.get('Content-Type',''), r.read()
@@ -22,28 +22,86 @@ jobs:
                   return e.code, url, e.headers.get('Content-Type','') if e.headers else '', e.read()
               except Exception as e:
                   print('FETCH-ERR', url, repr(e)); return 0,url,'',b''
+          def fmt_views(n):
+              n=int(n)
+              if n>=1000000: return ('%.1fM'%(n/1000000)).replace('.0M','M')
+              if n>=1000: return '%dK'%round(n/1000)
+              return str(n)
+          def save_img(url, path, ref):
+              s,u,ct,b=fetch(url, ref)
+              print('IMG-DL',path,s,ct,len(b),url)
+              if s==200 and len(b)>5000 and (b[:2]==b'\xff\xd8' or b[:4]==b'\x89PNG' or b[:4]==b'RIFF'):
+                  os.makedirs('thumbs',exist_ok=True)
+                  open(path,'wb').write(b); return True
+              return False
+          # --- v15 from RedTube API ---
           s,u,ct,b=fetch('https://api.redtube.com/?data=redtube.Videos.getVideoById&video_id=197335351&output=json&thumbsize=all')
           print('V15 API',s,ct,len(b))
-          d=json.loads(b); v=d.get('video',{})
-          for k in ('video_id','title','duration','views','url','default_thumb','thumb','publish_date'):
-              print('V15',k,repr(v.get(k)))
-          print('V15 tags',[t.get('tag_name') for t in v.get('tags',[])])
-          print('V15 cats',v.get('categories'))
+          v=json.loads(b)['video']
+          print('V15',v.get('title'),v.get('duration'),v.get('views'),v.get('tags'),v.get('categories'))
+          print('V15 default_thumb',v.get('default_thumb'))
           big=[t['src'] for t in v.get('thumbs',[]) if t.get('size')=='big']
-          print('V15 big thumbs',big)
-          for url in ['https://embed.redtube.com/?id=39920391','https://www.redtube.com/39920391','https://api.redtube.com/?data=redtube.Videos.getVideoById&video_id=39920391&output=json&thumbsize=all','https://www.redtube.com/?search=Post+Quarantine+Sex+For+Lesbian+Lovers+Ariel+X+Sinn+Sage']:
+          print('V15 big',big)
+          cand15=[x for x in big if x.endswith('3.jpg')]+big+[v.get('default_thumb'),v.get('thumb')]
+          ok15=False
+          for c in cand15:
+              if c and save_img(c,'thumbs/v15.jpg','https://www.redtube.com/197335351'):
+                  ok15=True; print('V15 thumb used',c); break
+          # --- v14: API says not exist, probe embed/page/search ---
+          cand14=[]; v14views=None; v14dur=None
+          for url in ['https://embed.redtube.com/?id=39920391','https://www.redtube.com/39920391','https://www.redtube.com/?search=Post+Quarantine+Sex+For+Lesbian+Lovers+Ariel+X+Sinn+Sage']:
               s,u,ct,b=fetch(url)
               txt=b.decode('utf-8','ignore')
-              print('V14 PROBE',url,'status',s,'final',u,'ct',ct,'len',len(b))
-              print('TITLE',re.findall(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)[:2])
-              for m in re.findall(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image|og:title|og:description|description)["\'][^>]*>',txt,re.I)[:10]:
-                  print('META',m[:500])
-              imgs=[]
-              clean=txt.replace(chr(92)+'/','/')
+              print('V14 PROBE',url,s,u,ct,len(b))
+              print('V14 TITLE',re.findall(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)[:1])
+              for m in re.findall(r'<meta[^>]+(?:og:image|twitter:image)[^>]*>',txt,re.I)[:5]: print('V14 META',m[:400])
+              clean=txt.replace(chr(92)+'/','/').replace('&amp;','&')
               for m in re.findall(r'https?:[^"\' <>]+?\.(?:jpg|jpeg|png|webp)',clean,re.I):
-                  if m not in imgs: imgs.append(m)
-              for i in imgs[:60]: print('IMG',i)
-              for pat in [r'.{0,60}views.{0,60}',r'.{0,60}duration.{0,60}',r'.{0,60}39920391.{0,120}']:
-                  hits=re.findall(pat,txt,re.I)
-                  for h in hits[:8]: print('CTX',re.sub(r'\s+',' ',h)[:220])
+                  if m not in cand14: cand14.append(m)
+              for pat in [r'"views"\s*:\s*"?([0-9,]+)',r'([0-9][0-9,]*)\s*views',r'viewCount[^0-9]{0,20}([0-9,]+)']:
+                  mm=re.search(pat,txt,re.I)
+                  if mm and not v14views:
+                      try: v14views=int(mm.group(1).replace(',','')); print('V14 views found',v14views,'from',url)
+                      except: pass
+              mm=re.search(r'"duration"\s*:\s*"?([0-9]+:[0-9]{2})',txt)
+              if mm and not v14dur: v14dur=mm.group(1); print('V14 dur found',v14dur)
+          print('V14 candidates',len(cand14))
+          for c in cand14[:80]: print('V14 IMG',c)
+          def score(c):
+              sc=0
+              if 'rdtcdn' in c: sc+=50
+              if '/videos/' in c: sc+=40
+              if 'original' in c: sc+=30
+              if any(x in c.lower() for x in ('logo','icon','avatar','sprite','timeline','preview','banner','favicon')): sc-=100
+              return sc
+          cand14=sorted([c for c in cand14 if score(c)>0],key=score,reverse=True)
+          ok14=False; best=None
+          for c in cand14[:25]:
+              s,u,ct,b=fetch(c,'https://www.redtube.com/39920391')
+              print('V14 TRY',s,ct,len(b),c)
+              if s==200 and 5000<len(b)<800000 and (b[:2]==b'\xff\xd8' or b[:4]==b'\x89PNG'):
+                  if best is None or len(b)>best[1]: best=(c,len(b),b)
+                  if 'original' in c and len(b)>15000: break
+          if best:
+              os.makedirs('thumbs',exist_ok=True); open('thumbs/v14.jpg','wb').write(best[2]); ok14=True; print('V14 thumb used',best[0],best[1])
+          print('RESULT ok14',ok14,'ok15',ok15,'v14views',v14views,'v14dur',v14dur)
+          if not (ok14 and ok15): sys.exit('thumbnail download failed')
+          # --- update index.html ---
+          html=open('index.html',encoding='utf-8').read()
+          print('videos count check',html.count('id:"v'))
+          e14='{ id:"v14", title:"Post Quarantine Sex For Lesbian Lovers Ariel X And Sinn Sage With Strapon Fucking", dur:"%s", views:"%s", cats:["Lesbian","Toys"], thumb:"thumbs/v14.jpg", embed:"https://embed.redtube.com/?id=39920391" }'%(v14dur or '10:13', fmt_views(v14views) if v14views else 'New')
+          e15='{ id:"v15", title:%s, dur:"%s", views:"%s", cats:["Lesbian","Latina","Amateur"], thumb:"thumbs/v15.jpg", embed:"https://embed.redtube.com/?id=197335351" }'%(json.dumps(v['title']),v['duration'],fmt_views(v['views']))
+          for vid,entry in [('v14',e14),('v15',e15)]:
+              pat=r'\{\s*id:"'+vid+r'".*?\}'
+              html,n=re.subn(pat,lambda m:entry,html,count=1)
+              print('replaced',vid,n,entry)
+              if n!=1: sys.exit('entry not found '+vid)
+          open('index.html','w',encoding='utf-8').write(html)
           PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add thumbs/v14.jpg thumbs/v15.jpg index.html
+          git status --short
+          git diff --cached --stat
+          git commit -m 'Fix v14 and v15 thumbnails and metadata'
+          git push
