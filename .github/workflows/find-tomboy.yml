@@ -11,12 +11,22 @@ jobs:
       - name: Add videos and thumbnails
         run: |
           python3 - << 'PY'
-          import json,re,os,urllib.request
-          UA={'User-Agent':'Mozilla/5.0'}
-          def getb(u):
-              req=urllib.request.Request(u,headers=UA)
-              with urllib.request.urlopen(req,timeout=30) as r:
-                  return r.status,r.read()
+          import json,re,os,time,urllib.request
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept':'application/json,text/html,*/*'}
+          def getb(u,expect_json=False):
+              last=None
+              for attempt in range(6):
+                  try:
+                      req=urllib.request.Request(u,headers=UA)
+                      with urllib.request.urlopen(req,timeout=30) as r:
+                          body=r.read()
+                          if expect_json and not body.lstrip().startswith(b'{'):
+                              print('NONJSON attempt',attempt,r.status,body[:300])
+                              last=body; time.sleep(8); continue
+                          return r.status,body
+                  except Exception as e:
+                      print('GETERR attempt',attempt,u,e); last=e; time.sleep(8)
+              raise RuntimeError('get failed '+u+' '+repr(last)[:300])
           def fmtviews(n):
               n=int(n)
               if n>=1000000: return ('%.1f'%(n/1000000)).rstrip('0').rstrip('.')+'M'
@@ -33,7 +43,7 @@ jobs:
           entries=[]
           for vid,ph in picks:
               assert ph not in existing,ph
-              st,body=getb('https://www.pornhub.com/webmasters/video_by_id?id='+ph+'&thumbsize=medium')
+              st,body=getb('https://www.pornhub.com/webmasters/video_by_id?id='+ph+'&thumbsize=medium',True)
               v=json.loads(body)['video']
               title=re.sub(r'\s+',' ',''.join(c for c in v['title'] if ord(c)<128)).strip(' -|')
               tags=[x.get('tag_name','') for x in v.get('tags',[])]
@@ -58,6 +68,7 @@ jobs:
                   for label,keys in [('Creampie',['creampie']),('Blowjob',['blowjob']),('POV',['pov']),('Roleplay',['roleplay']),('Petite',['petite']),('Small Tits',['small tits']),('Amateur',['amateur'])]:
                       if any(k in hay for k in keys) and label not in ec and len(ec)<6: ec.append(label)
               entries.append('{ id:'+json.dumps(vid)+', title:'+json.dumps(title)+', dur:'+json.dumps(v.get('duration',''))+', views:'+json.dumps(fmtviews(v.get('views',0)))+', cats:'+json.dumps(ec)+', thumb:'+json.dumps('thumbs/'+vid+'.jpg')+', embed:'+json.dumps('https://www.pornhub.com/embed/'+ph)+' }')
+              time.sleep(2)
           pos=idx.rfind('id:"v66"')
           assert pos>0
           end=idx.find('\n];',pos)
