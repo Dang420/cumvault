@@ -486,7 +486,7 @@ function bind(card){
  card._pvFrames=framesFor(card._pvOrig);
  card._pvLoaded={};card._pvIdx=0;card._pvProbed=false;
  var durEl=card.querySelector('.dur'),dur=durEl?durEl.textContent:'';
- var meta=card.querySelector('.meta span'),views=meta?meta.textContent.replace(' views',''):'';
+ var meta=card.querySelector('.meta'),views=meta?meta.textContent.replace(' views',''):'';
  var badge=document.createElement('div');badge.className='previewMeta';
  badge.innerHTML='<b>▶ PREVIEW</b>'+(dur?' · '+dur:'')+(views?' · '+views+' views':'');
  thumb.appendChild(badge);
