@@ -424,7 +424,7 @@ render();
 .card .thumb{position:relative}
 .card .thumb img{will-change:transform}
 .card.previewing{border-color:#ff9900;box-shadow:0 10px 28px rgba(255,153,0,.28)}
-.card.previewing .thumb img{animation:cvKenBurns 5.4s ease-in-out infinite alternate}
+.card.previewing .thumb img{transform:scale(1.03)}.card.previewing.kb .thumb img{animation:cvKenBurns 5.4s ease-in-out infinite alternate}
 @keyframes cvKenBurns{0%{transform:scale(1.06) translate(0,0)}25%{transform:scale(1.32) translate(-4%,-3%)}50%{transform:scale(1.48) translate(4%,2%)}75%{transform:scale(1.34) translate(-3%,4%)}100%{transform:scale(1.58) translate(3%,-4%)}}
 .previewMeta{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.78);color:#fff;border:1px solid rgba(255,153,0,.65);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
 .previewMeta b{color:#ff9900}
@@ -455,7 +455,7 @@ function framesFor(src){
 function stop(card){
  if(!card)return;
  clearInterval(card._pvTimer);clearTimeout(card._pvStop);card._pvStop=null;
- card.classList.remove('previewing');
+ card.classList.remove('previewing');card.classList.remove('kb');
  var img=card.querySelector('.thumb img');
  if(img&&card._pvOrig)img.src=card._pvOrig;
  if(active===card)active=null;
@@ -463,7 +463,7 @@ function stop(card){
 function advance(card){
  var img=card.querySelector('.thumb img');if(!img||!card._pvFrames)return;
  var ready=card._pvFrames.filter(function(u,i){return i===0||card._pvLoaded[u];});
- if(ready.length<2)return;
+ if(ready.length<2){card.classList.add('kb');return;}card.classList.remove('kb');
  card._pvIdx=(card._pvIdx+1)%ready.length;
  img.src=ready[card._pvIdx];
 }
@@ -475,7 +475,7 @@ function start(card,autoStopMs){
  active=card;card.classList.add('previewing');
  advance(card);
  clearInterval(card._pvTimer);
- card._pvTimer=setInterval(function(){advance(card);},900);
+ card._pvTimer=setInterval(function(){advance(card);},350);
 }
 function bind(card){
  if(card.dataset.previewBound)return;
@@ -493,7 +493,7 @@ function bind(card){
  var bar=document.createElement('div');bar.className='previewBar';bar.innerHTML='<i></i>';thumb.appendChild(bar);
  function probe(){
   if(card._pvProbed)return;card._pvProbed=true;
-  card._pvFrames.slice(1).forEach(function(u){var p=new Image();p.onload=function(){card._pvLoaded[u]=1;};p.src=u;});
+  var fav=card.querySelector('[data-id]');var vid=fav?fav.getAttribute('data-id'):'';var v=null;try{v=VIDEOS.filter(function(x){return x.id===vid;})[0];}catch(e){}var m=v&&v.embed?v.embed.match(/pornhub\.com\/embed\/([A-Za-z0-9]+)/):null;function load(u){var p=new Image();p.onload=function(){card._pvLoaded[u]=1;if(card.classList.contains('previewing')){card.classList.remove('kb');advance(card);}};p.src=u;}if(!m){card._pvFrames.slice(1).forEach(load);return;}fetch('https://www.pornhub.com/webmasters/video_by_id?id='+m[1]).then(function(r){return r.json();}).then(function(j){var t=j&&j.video&&j.video.thumbs&&j.video.thumbs[0]&&j.video.thumbs[0].src;if(!t)throw 0;var ds=String((j.video&&j.video.duration)||(v&&v.dur)||'').split(':').map(Number);var dur=ds.reduce(function(a,b){return a*60+(b||0);},0);if(!dur||dur<60)dur=600;var fr=[0.06,0.16,0.26,0.36,0.46,0.56,0.66,0.76,0.86].map(function(f){return t.replace(/vts:\d+/,'vts:'+Math.max(5,Math.floor(dur*f)));});card._pvFrames=[card._pvOrig].concat(fr);card._pvIdx=0;fr.forEach(load);}).catch(function(){card._pvFrames.slice(1).forEach(load);});
  }
  card.addEventListener('mouseenter',function(){probe();start(card,0);});
  card.addEventListener('mouseleave',function(){stop(card);});
