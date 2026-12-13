@@ -1,0 +1,33 @@
+name: syntax
+on:
+  push:
+    paths: ['.github/workflows/syntax.yml']
+permissions:
+  contents: write
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check script syntax
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          html=pathlib.Path('index.html').read_text()
+          scripts=re.findall(r'<script>(.*?)</script>',html,re.S)
+          print('scripts',len(scripts),[len(s) for s in scripts])
+          for i,s in enumerate(scripts):
+              pathlib.Path(f'script{i}.js').write_text(s)
+          print('nav id refs',re.findall(r"getElementById\('([^']+)'\)",html))
+          print('html ids',re.findall(r'id="([^"]+)"',html))
+          PY
+          for f in script0.js script1.js script2.js; do if [ -f "$f" ]; then echo "== $f"; node --check "$f" || true; fi; done
+      - name: Remove syntax workflow
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm -f .github/workflows/syntax.yml script0.js script1.js script2.js
+          git add -A
+          git diff --cached --quiet || git commit -m 'Remove syntax workflow'
+          git push
