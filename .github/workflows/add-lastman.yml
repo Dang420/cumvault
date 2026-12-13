@@ -74,8 +74,8 @@ jobs:
           marker = '\n];\n// NOTE'
           assert marker in html
           html = html.replace(marker, '\n' + '\n'.join(lines) + marker, 1)
-          old_f = 'const FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy"];'
-          new_f = 'const FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy","Last Man","Group","Threesome"];'
+          old_f = 'var FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy"];'
+          new_f = 'var FILTERS = ["All","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy","Last Man","Group","Threesome"];'
           assert old_f in html
           html = html.replace(old_f, new_f, 1)
           pathlib.Path('index.html').write_text(html)
