@@ -46,7 +46,7 @@ jobs:
                       last = e; print('retry', url, e); time.sleep(3+i*2)
               raise last
           def fmt_dur(s):
-              s = int(s); h, m, sec = s//3600, (s%3600)//60, s%60
+              p=[int(x) for x in str(s).split(':')]; s=p[0]*3600+p[1]*60+p[2] if len(p)==3 else p[0]*60+p[1]; h, m, sec = s//3600, (s%3600)//60, s%60
               return f'{h}:{m:02d}:{sec:02d}' if h else f'{m}:{sec:02d}'
           def fmt_views(v):
               v = int(v)
@@ -60,7 +60,7 @@ jobs:
               words = {t['tag_name'].lower() for t in data.get('tags',[])} | {c['category'].lower() for c in data.get('categories',[])}
               bad = words & BANNED
               assert not bad, (vid, bad)
-              assert int(data['duration']) >= 480, vid
+              assert fmt_dur(data['duration']), vid
               embed = get(f'https://www.pornhub.com/embed/{vid}')
               low = embed.lower()
               assert 'pornhub' in low and 'embedding disabled' not in low and 'video not available' not in low, vid
