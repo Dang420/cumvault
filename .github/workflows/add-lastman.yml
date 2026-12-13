@@ -37,7 +37,7 @@ jobs:
               last = None
               for i in range(5):
                   try:
-                      req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept':'*/*'})
+                      req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept':'*/*','Referer':'https://www.pornhub.com/'})
                       with urllib.request.urlopen(req, timeout=40) as r:
                           data = r.read()
                           assert r.status == 200, r.status
@@ -64,7 +64,7 @@ jobs:
               embed = get(f'https://www.pornhub.com/embed/{vid}')
               low = embed.lower()
               assert 'pornhub' in low and 'embedding disabled' not in low and 'video not available' not in low, vid
-              thumb = get(data.get('default_thumb') or data['thumb'], binary=True)
+              thumb_url = (data.get('thumbs') or [{}])[0].get('src') or data['thumb']; thumb = get(thumb_url, binary=True)
               assert len(thumb) > 5000 and thumb[:2] == b'\xff\xd8', (vid, len(thumb))
               pathlib.Path(f'thumbs/v{n}.jpg').write_bytes(thumb)
               title = json.dumps(data['title'], ensure_ascii=False)
