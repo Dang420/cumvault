@@ -418,5 +418,122 @@ render();
   };
 })();
 </script>
+<!-- Card preview: hover on desktop, swipe-right or touch-hold on mobile. Extra Pornhub /original/ frames cycle when they load; single-thumb videos get a Ken Burns zoom/pan. -->
+<style>
+.card{touch-action:pan-y}
+.card .thumb{position:relative}
+.card .thumb img{will-change:transform}
+.card.previewing{border-color:#ff9900;box-shadow:0 10px 28px rgba(255,153,0,.28)}
+.card.previewing .thumb img{animation:cvKenBurns 5.4s ease-in-out infinite alternate}
+@keyframes cvKenBurns{0%{transform:scale(1.06) translate(0,0)}25%{transform:scale(1.32) translate(-4%,-3%)}50%{transform:scale(1.48) translate(4%,2%)}75%{transform:scale(1.34) translate(-3%,4%)}100%{transform:scale(1.58) translate(3%,-4%)}}
+.previewMeta{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.78);color:#fff;border:1px solid rgba(255,153,0,.65);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
+.previewMeta b{color:#ff9900}
+.card.previewing .previewMeta{opacity:1;transform:none}
+.previewBar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);opacity:0;z-index:3;pointer-events:none}
+.previewBar i{display:block;height:100%;width:0;background:#ff9900}
+.card.previewing .previewBar{opacity:1}
+.card.previewing .previewBar i{animation:cvPreviewBar .9s linear infinite}
+@keyframes cvPreviewBar{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){.card.previewing .thumb img{animation:none;transform:scale(1.12)}}
+</style>
+<script>
+(function(){
+"use strict";
+var grid=document.getElementById('grid');if(!grid)return;
+var active=null;
+function framesFor(src){
+ var frames=[src];
+ if(src.indexOf('phncdn.com')<0||src.indexOf('/original/')<0)return frames;
+ var base=src,q=base.indexOf('?');
+ if(q>-1)base=base.slice(0,q);
+ if(base.slice(-4)!=='.jpg')return frames;
+ base=base.slice(0,-4);
+ while(base.length){var c=base.charAt(base.length-1);if(c<'0'||c>'9')break;base=base.slice(0,-1);}
+ [0,4,8,12].forEach(function(n){var u=base+n+'.jpg';if(u!==src&&frames.indexOf(u)<0)frames.push(u);});
+ return frames;
+}
+function stop(card){
+ if(!card)return;
+ clearInterval(card._pvTimer);clearTimeout(card._pvStop);card._pvStop=null;
+ card.classList.remove('previewing');
+ var img=card.querySelector('.thumb img');
+ if(img&&card._pvOrig)img.src=card._pvOrig;
+ if(active===card)active=null;
+}
+function advance(card){
+ var img=card.querySelector('.thumb img');if(!img||!card._pvFrames)return;
+ var ready=card._pvFrames.filter(function(u,i){return i===0||card._pvLoaded[u];});
+ if(ready.length<2)return;
+ card._pvIdx=(card._pvIdx+1)%ready.length;
+ img.src=ready[card._pvIdx];
+}
+function start(card,autoStopMs){
+ if(active&&active!==card)stop(active);
+ clearTimeout(card._pvStop);card._pvStop=null;
+ if(autoStopMs)card._pvStop=setTimeout(function(){stop(card);},autoStopMs);
+ if(card.classList.contains('previewing'))return;
+ active=card;card.classList.add('previewing');
+ advance(card);
+ clearInterval(card._pvTimer);
+ card._pvTimer=setInterval(function(){advance(card);},900);
+}
+function bind(card){
+ if(card.dataset.previewBound)return;
+ var thumb=card.querySelector('.thumb'),img=card.querySelector('.thumb img');
+ if(!thumb||!img)return;
+ card.dataset.previewBound='1';
+ card._pvOrig=img.getAttribute('src');
+ card._pvFrames=framesFor(card._pvOrig);
+ card._pvLoaded={};card._pvIdx=0;card._pvProbed=false;
+ var durEl=card.querySelector('.dur'),dur=durEl?durEl.textContent:'';
+ var meta=card.querySelector('.meta span'),views=meta?meta.textContent.replace(' views',''):'';
+ var badge=document.createElement('div');badge.className='previewMeta';
+ badge.innerHTML='<b>▶ PREVIEW</b>'+(dur?' · '+dur:'')+(views?' · '+views+' views':'');
+ thumb.appendChild(badge);
+ var bar=document.createElement('div');bar.className='previewBar';bar.innerHTML='<i></i>';thumb.appendChild(bar);
+ function probe(){
+  if(card._pvProbed)return;card._pvProbed=true;
+  card._pvFrames.slice(1).forEach(function(u){var p=new Image();p.onload=function(){card._pvLoaded[u]=1;};p.src=u;});
+ }
+ card.addEventListener('mouseenter',function(){probe();start(card,0);});
+ card.addEventListener('mouseleave',function(){stop(card);});
+ var sx=0,sy=0,holdTimer=null,gesture=false,lastStep=0;
+ card.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'||e.target.closest('.fav'))return;
+  sx=e.clientX;sy=e.clientY;gesture=false;lastStep=0;
+  clearTimeout(holdTimer);
+  holdTimer=setTimeout(function(){gesture=true;card._pvSuppressClick=Date.now();probe();start(card,0);},350);
+ },{passive:true});
+ card.addEventListener('pointermove',function(e){
+  if(e.pointerType==='mouse'||!sx)return;
+  var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx)){clearTimeout(holdTimer);return;}
+  if(dx>42&&dx>Math.abs(dy)*1.4){
+   clearTimeout(holdTimer);
+   if(!gesture){gesture=true;card._pvSuppressClick=Date.now();probe();start(card,4500);}
+   if(dx-lastStep>64){lastStep=dx;advance(card);}
+  }else if(dx<-42&&card.classList.contains('previewing')){
+   gesture=true;card._pvSuppressClick=Date.now();stop(card);
+  }
+ },{passive:true});
+ function end(){
+  clearTimeout(holdTimer);
+  if(gesture&&card.classList.contains('previewing')&&!card._pvStop)card._pvStop=setTimeout(function(){stop(card);},1600);
+  sx=0;
+ }
+ card.addEventListener('pointerup',end,{passive:true});
+ card.addEventListener('pointercancel',end,{passive:true});
+}
+function bindAll(){grid.querySelectorAll('.card').forEach(bind);}
+bindAll();
+new MutationObserver(bindAll).observe(grid,{childList:true});
+document.addEventListener('pointerdown',function(e){if(active&&!active.contains(e.target))stop(active);},{passive:true});
+document.addEventListener('click',function(e){
+ var card=e.target.closest?e.target.closest('.card'):null;
+ if(card&&card._pvSuppressClick&&Date.now()-card._pvSuppressClick<700){e.preventDefault();e.stopPropagation();}
+ else if(card&&!e.target.closest('.fav'))stop(card);
+},true);
+})();
+</script>
 </body>
 </html>
