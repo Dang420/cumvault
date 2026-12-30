@@ -18,7 +18,6 @@
   .search input { flex:1; padding:9px 12px; border:1px solid var(--border); border-right:0; border-radius:6px 0 0 6px; background:var(--panel); color:var(--text); font-size:15px; outline:none; }
   .search button { padding:9px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:0 6px 6px 0; cursor:pointer; font-weight:700; }
   .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; font-weight:700; text-decoration:none; }
-  .btn.fansly { background:var(--accent2); border-color:var(--accent2); color:#fff; }
   .btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
   .hero { text-align:center; padding:34px 16px 22px; }
   .hero h1 { font-size:34px; font-weight:900; margin-bottom:8px; }
@@ -51,10 +50,6 @@
   .cams { max-width:1280px; margin:0 auto; padding:0 16px 30px; text-align:center; }
   .cams h2 { font-size:20px; margin-bottom:12px; }
   .cams a { display:inline-block; margin:4px 8px; padding:10px 18px; border-radius:6px; background:var(--panel); border:1px solid var(--border); color:#fff; text-decoration:none; font-weight:700; }
-  .fansly-cta { max-width:720px; margin:0 auto 34px; text-align:center; padding:26px 16px; background:linear-gradient(135deg,#3a0d1d,#17171b); border:1px solid #4a2030; border-radius:12px; }
-  .fansly-cta h2 { font-size:22px; margin-bottom:8px; }
-  .fansly-cta p { color:var(--muted); margin-bottom:14px; }
-  .fansly-cta a { display:inline-block; padding:12px 26px; background:var(--accent2); color:#fff; border-radius:8px; font-weight:900; font-size:16px; text-decoration:none; }
   footer { border-top:1px solid var(--border); text-align:center; color:var(--muted); padding:22px 16px 30px; font-size:13px; line-height:1.8; }
   footer a { color:var(--muted); text-decoration:none; margin:0 8px; }
   /* player modal */
@@ -95,7 +90,6 @@
 #chatForm input{background:#222;border:1px solid #444;color:#fff;border-radius:8px;padding:9px}
 #chatSend:disabled{opacity:.55;cursor:wait} #chatRules{margin:8px 10px 0;padding:8px 10px;background:rgba(233,30,99,.14);border:1px solid rgba(233,30,99,.5);border-radius:8px;font-size:11.5px;line-height:1.45;color:#f6c9d8;flex:none} #chatRules b{color:#fff} #chatRooms{display:flex;gap:6px;padding:8px 10px 0;flex:none} .chatRoom{flex:1;background:#222;border:1px solid #444;color:#ccc;border-radius:8px;padding:7px 4px;font-weight:700;cursor:pointer;font-size:12px} .chatRoom small{display:block;font-weight:400;font-size:10px;opacity:.85;margin-top:2px} .chatRoom.active{background:#e91e63;border-color:#e91e63;color:#fff} #chatSlow{padding:6px 10px 0;font-size:11px;color:#999;text-align:center;flex:none} #chatSend{background:#e91e63;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
 @media(min-width:900px){body.chat-open .modal{padding-right:332px}} @media(max-width:899px){body.chat-open .modal{padding-bottom:46vh}}
-.teaser{max-width:720px;margin:0 auto 34px;text-align:center;padding:20px 16px;background:#17171b;border:1px solid #4a2030;border-radius:12px}.teaser h2{font-size:22px;margin-bottom:6px}.teaser p{color:var(--muted);margin-bottom:14px}.teaser-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.teaser-grid a{display:block}.teaser-grid img{width:100%;height:320px;object-fit:cover;border-radius:10px;display:block}@media(max-width:560px){.teaser-grid img{height:240px}}
 </style>
 </head>
 <body>
@@ -118,7 +112,6 @@
     <button id="searchBtn">Search Now</button>
   </div>
   <button class="btn" id="favBtn">My Favorites (<span id="favCount">0</span>)</button>
-  <a class="btn fansly" href="https://fansly.com/Meankitti/posts" target="_blank" rel="noopener">Follow Meankitti on Fansly</a>
 </header>
 
 <section class="hero">
@@ -132,23 +125,7 @@
 </section>
 
 
-<section class="fansly-cta">
-  <h2>Want more from Meankitti?</h2>
-  <p>Exclusive posts, customs and more &mdash; follow her on Fansly.</p>
-  <a href="https://fansly.com/Meankitti" target="_blank" rel="noopener">Follow Meankitti on Fansly</a>
-  <a href="https://premium.chat/Countrygurl" target="_blank" rel="noopener" style="margin-left:10px;">Chat with Countrygurl on Premium.Chat</a>
-</section>
 
-<section class="teaser">
-  <h2>Meankitti Teasers</h2>
-  <p>AI-generated teaser pics &mdash; see more on Fansly.</p>
-  <div class="teaser-grid">
-    <a href="https://fansly.com/Meankitti" target="_blank" rel="noopener"><img src="previews/1.jpg" alt="Meankitti AI-generated teaser 1" loading="lazy"></a>
-    <a href="https://fansly.com/Meankitti" target="_blank" rel="noopener"><img src="previews/2.jpg" alt="Meankitti AI-generated teaser 2" loading="lazy"></a>
-    <a href="https://fansly.com/Meankitti" target="_blank" rel="noopener"><img src="previews/3.jpg" alt="Meankitti AI-generated teaser 3" loading="lazy"></a>
-    <a href="https://fansly.com/Meankitti" target="_blank" rel="noopener"><img src="previews/4.jpg" alt="Meankitti AI-generated teaser 4" loading="lazy"></a>
-  </div>
-</section>
 
 <nav class="filters" id="filters"></nav>
 
