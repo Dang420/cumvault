@@ -222,8 +222,8 @@
 <div class="modal" id="modal">
   <div class="box">
     <div class="bar"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">&times;</button></div>
-    <iframe id="player" src="" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
-    <div class="meta" id="modalMeta"></div><div class="meta"><a id="modalDirect" href="#" target="_blank" rel="noopener noreferrer">Video not loading? Open it directly &#8599;</a></div>
+    <iframe id="player" src="" title="CumVault video player" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="no-referrer"></iframe>
+    <div class="meta" id="modalMeta"></div><div class="meta" style="font-size:11px;opacity:.55;text-align:right"><a id="modalDirect" href="#" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">embed blocked? fallback &#8599;</a></div>
   </div>
 </div>
 
@@ -524,7 +524,7 @@ if (sentinelEl && "IntersectionObserver" in window){
 document.getElementById("loadMore").addEventListener("click", appendChunk);
 
 /* one delegated tap handler for the whole grid — embeds load only on tap */
-grid.addEventListener("click", function(e){
+grid.addEventListener("click", function(e){ e.preventDefault();
   var favBtn = e.target.closest ? e.target.closest(".fav") : null;
   if (favBtn){
     e.stopPropagation();
