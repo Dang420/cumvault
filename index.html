@@ -3,15 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="NGfDJEhizk5MMVapKLTJ0C7czH9N6Be0kOowCWhl4EA" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="preconnect" href="https://ei.phncdn.com" crossorigin>
+<link rel="preconnect" href="https://www.pornhub.com">
+<link rel="dns-prefetch" href="https://ei.phncdn.com">
 <title>CumVault &bull; Free Hardcore Tube</title>
 <meta name="description" content="CumVault — Free Hardcore Porn Tube. Unlimited embeds, no signup, no limits.">
 <style>
   :root { --bg:#0d0d0f; --panel:#17171b; --panel2:#1f1f25; --text:#f2f2f2; --muted:#9a9aa3; --accent:#e62117; --accent2:#ff5c8a; --border:#2a2a31; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body{overflow-x:hidden;max-width:100vw} body { background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  html{scroll-behavior:smooth} html,body{overflow-x:hidden;max-width:100vw} body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;text-rendering:optimizeSpeed} body { background:var(--bg); color:var(--text); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
   a { color:var(--accent2); }
-  header { position:sticky; top:0; z-index:40; background:#111114; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header { position:sticky; will-change:auto; transform:translateZ(0); top:0; z-index:40; background:#111114; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
   .logo { font-size:26px; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
   .logo span { color:var(--accent); }
   .search { flex:1; min-width:0; max-width:420px; display:flex; }
@@ -29,14 +33,14 @@
   .adslot { max-width:970px; margin:14px auto; padding:18px; text-align:center; color:var(--muted); background:var(--panel); border:1px dashed #444; border-radius:8px; font-size:14px; }
   .section-title { text-align:center; font-size:clamp(24px,5vw,38px); font-weight:900; padding:4px 16px 10px; color:#fff; }
   .section-title span { color:var(--accent2); }
-  .filters { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:6px 16px 18px; }
+  .filters { display:flex; gap:8px; flex-wrap:nowrap; justify-content:flex-start; padding:6px 16px 14px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-snap-type:x proximity; max-width:1280px; margin:0 auto; } .filters::-webkit-scrollbar{display:none} .filters button{flex:0 0 auto;scroll-snap-align:start;min-height:40px}
   .filters button { padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; }
   .filters button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:18px; padding:0 16px 30px; max-width:1280px; margin:0 auto; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:18px; padding:0 16px 30px; max-width:1280px; margin:0 auto; } @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 24px}.card .info{padding:8px}.card h3{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .tags{display:none}.hero{padding:18px 12px 10px}.hero h1{font-size:26px}.hero p{font-size:14px}.stats{margin-top:10px;gap:18px}header{padding:10px 12px;gap:8px}.logo{font-size:22px}}
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; content-visibility:auto; contain-intrinsic-size:auto 320px; contain:layout paint; -webkit-tap-highlight-color:transparent; }
   .card:hover { border-color:var(--accent); }
   .thumb { position:relative; aspect-ratio:16/9; background:#000; overflow:hidden; }
-  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .25s ease; background:#1a1a20; } .thumb img.loaded{opacity:1}
   .thumb .ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; background:linear-gradient(135deg,#2b0a12,#12060a 60%,#1c1c22); color:#fff; }
   .thumb .ph .play { font-size:34px; opacity:.85; }
   .thumb .ph .mark { font-size:13px; letter-spacing:2px; color:var(--muted); font-weight:700; }
@@ -75,9 +79,10 @@
   .gate .yes { background:var(--accent); border-color:var(--accent); color:#fff; }
   .gate .no { background:var(--panel); color:var(--text); }
 
+#sentinel{height:1px} #loadMore{display:none;margin:0 auto 34px;padding:13px 34px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:800;font-size:15px;cursor:pointer} #loadMore.show{display:block}
 /* live chat trial */
 #chatToggle{position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);box-sizing:border-box;z-index:121;background:#e91e63;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:700;opacity:.92;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-#chatPanel{position:fixed;right:16px;bottom:64px;box-sizing:border-box;z-index:120;width:min(300px,calc(100vw - 32px));height:min(560px,74vh);background:rgba(18,18,20,.92);backdrop-filter:blur(6px);border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#chatPanel{position:fixed;right:16px;bottom:64px;box-sizing:border-box;z-index:120;width:min(300px,calc(100vw - 32px));height:min(560px,74vh);background:rgba(18,18,20,.92);border:1px solid #333;border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #chatPanel.open{display:flex}
 #chatHead{padding:12px 14px;background:#1d1d1d;border-bottom:1px solid #333;font-weight:700;display:flex;justify-content:space-between}
 #chatHead span{color:#ff5c8a}
@@ -133,6 +138,8 @@
 <nav class="filters" id="filters"></nav>
 
 <main class="grid" id="grid"></main>
+<div id="sentinel" aria-hidden="true"></div>
+<button id="loadMore" type="button">Load more videos</button>
 
 
 <section class="cams">
@@ -148,7 +155,7 @@
 <div class="modal" id="modal">
   <div class="box">
     <div class="bar"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">&times;</button></div>
-    <iframe id="player" src="" allowfullscreen></iframe>
+    <iframe id="player" src="" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
     <div class="meta" id="modalMeta"></div>
   </div>
 </div>
@@ -290,16 +297,91 @@ var filtersEl = document.getElementById("filters");
 
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
+/* ---- fluid tube engine: chunked render, lazy thumbs, delegation ---- */
+var PAGE = 24;
+var shown = 0, currentList = [];
+var byId = {};
+VIDEOS.forEach(function(v){
+  byId[v.id] = v;
+  v._search = (v.title + " " + v.cats.join(" ")).toLowerCase();
+  v._ebony = v.cats.indexOf("Ebony") !== -1 ? 0 : 1;
+});
+var sortedVideos = VIDEOS.slice().sort(function(a,b){ return a._ebony - b._ebony; });
+
+var thumbIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if (!en.isIntersecting) return;
+    var img = en.target;
+    thumbIO.unobserve(img);
+    if (img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; }
+  });
+}, { rootMargin: "700px 0px" }) : null;
+
+function loadThumb(img){
+  var done = function(){ img.classList.add("loaded"); };
+  if (img.complete && img.naturalWidth) done();
+  else { img.onload = done; img.onerror = done; }
+}
+
+function cardHtml(v, eager){
+  var thumbHtml = v.thumb
+    ? (eager
+        ? '<img src="' + v.thumb + '" alt="" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">'
+        : '<img data-src="' + v.thumb + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">')
+    : '<div class="ph"><div class="play">&#9654;</div><div class="mark">CUMVAULT</div></div>';
+  return '<div class="thumb">' + thumbHtml +
+      '<button class="fav' + (favs[v.id] ? " on" : "") + '" data-id="' + v.id + '" aria-label="Favorite">' + (favs[v.id] ? "&hearts;" : "&#9825;") + '</button>' +
+      '<span class="dur">' + v.dur + '</span></div>' +
+    '<div class="info"><h3>' + esc(v.title) + '</h3>' +
+    '<div class="meta">' + v.views + ' views</div>' +
+    '<div class="tags">' + v.cats.map(function(c){ return "<span>" + esc(c) + "</span>"; }).join("") + '</div></div>';
+}
+
+function appendChunk(){
+  var frag = document.createDocumentFragment();
+  var slice = currentList.slice(shown, shown + PAGE);
+  slice.forEach(function(v, i){
+    var card = document.createElement("article");
+    card.className = "card";
+    card.dataset.vid = v.id;
+    card.innerHTML = cardHtml(v, shown + i < 6);
+    frag.appendChild(card);
+  });
+  shown += slice.length;
+  grid.appendChild(frag);
+  grid.querySelectorAll("img[data-src]").forEach(function(img){
+    loadThumb(img);
+    if (thumbIO) thumbIO.observe(img);
+    else { img.src = img.dataset.src; delete img.dataset.src; }
+  });
+  grid.querySelectorAll("img:not([data-src])").forEach(loadThumb);
+  updateLoadMore();
+}
+
+function updateLoadMore(){
+  var btn = document.getElementById("loadMore");
+  if (btn) btn.className = shown < currentList.length ? "show" : "";
+}
+
 function renderFilters(){
-  filtersEl.innerHTML = "";
-  FILTERS.forEach(function(f){
-    var b = document.createElement("button");
-    b.textContent = f;
-    if (f === currentFilter && !favsOnly) b.className = "active";
-    b.onclick = function(){ currentFilter = f; favsOnly = false; syncFavBtn(); render(); };
-    filtersEl.appendChild(b);
+  if (!filtersEl.children.length){
+    FILTERS.forEach(function(f){
+      var b = document.createElement("button");
+      b.textContent = f;
+      b.dataset.filter = f;
+      filtersEl.appendChild(b);
+    });
+  }
+  filtersEl.querySelectorAll("button").forEach(function(b){
+    b.className = (b.dataset.filter === currentFilter && !favsOnly) ? "active" : "";
   });
 }
+filtersEl.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-filter]") : null;
+  if (!b) return;
+  currentFilter = b.dataset.filter; favsOnly = false;
+  render();
+});
 
 function syncFavBtn(){
   document.getElementById("favBtn").className = "btn" + (favsOnly ? " active" : "");
@@ -309,16 +391,11 @@ function syncFavBtn(){
 function render(){
   renderFilters();
   syncFavBtn();
-  var list = VIDEOS.filter(function(v){
+  currentList = sortedVideos.filter(function(v){
     if (favsOnly && !favs[v.id]) return false;
     if (currentFilter !== "All" && v.cats.indexOf(currentFilter) === -1) return false;
-    if (query && v.title.toLowerCase().indexOf(query) === -1) return false;
+    if (query && v._search.indexOf(query) === -1) return false;
     return true;
-  });
-  list.sort(function(a,b){
-    var ae = a.cats.indexOf("Ebony") !== -1 ? 0 : 1;
-    var be = b.cats.indexOf("Ebony") !== -1 ? 0 : 1;
-    return ae - be;
   });
   var st = document.getElementById("sectionTitle");
   if (st) st.innerHTML = favsOnly ? "My <span>Favorites</span>"
@@ -326,35 +403,43 @@ function render(){
     : currentFilter === "All" ? "Ebony <span>Lesbian</span> First"
     : esc(currentFilter) + " <span>Videos</span>";
   document.getElementById("statVideos").textContent = VIDEOS.length;
+  shown = 0;
   grid.innerHTML = "";
-  if (!list.length){
+  if (!currentList.length){
     grid.innerHTML = '<div class="empty">No videos match. Try another category or search.</div>';
+    updateLoadMore();
     return;
   }
-  list.forEach(function(v){
-    var card = document.createElement("article");
-    card.className = "card";
-    var thumbHtml = v.thumb
-      ? '<img src="' + v.thumb + '" alt="" loading="lazy">'
-      : '<div class="ph"><div class="play">&#9654;</div><div class="mark">CUMVAULT</div></div>';
-    card.innerHTML =
-      '<div class="thumb">' + thumbHtml +
-        '<button class="fav' + (favs[v.id] ? " on" : "") + '" data-id="' + v.id + '" aria-label="Favorite">' + (favs[v.id] ? "&hearts;" : "&#9825;") + '</button>' +
-        '<span class="dur">' + v.dur + '</span></div>' +
-      '<div class="info"><h3>' + esc(v.title) + '</h3>' +
-      '<div class="meta">' + v.views + ' views</div>' +
-      '<div class="tags">' + v.cats.map(function(c){ return "<span>" + esc(c) + "</span>"; }).join("") + '</div></div>';
-    card.querySelector(".fav").onclick = function(e){
-      e.stopPropagation();
-      favs[v.id] = !favs[v.id];
-      if (!favs[v.id]) delete favs[v.id];
-      try { localStorage.setItem("cumvault.favs.v1", JSON.stringify(favs)); } catch(e2) {}
-      render();
-    };
-    card.onclick = function(){ openPlayer(v); };
-    grid.appendChild(card);
-  });
+  appendChunk();
 }
+
+/* infinite flow: next chunk loads before you reach the bottom */
+var sentinel = document.getElementById("sentinel");
+if (sentinel && "IntersectionObserver" in window){
+  new IntersectionObserver(function(entries){
+    if (entries[0].isIntersecting && shown < currentList.length) appendChunk();
+  }, { rootMargin: "900px 0px" }).observe(sentinel);
+}
+document.getElementById("loadMore").addEventListener("click", appendChunk);
+
+/* one delegated tap handler for the whole grid — embeds load only on tap */
+grid.addEventListener("click", function(e){
+  var favBtn = e.target.closest ? e.target.closest(".fav") : null;
+  if (favBtn){
+    e.stopPropagation();
+    var id = favBtn.dataset.id;
+    favs[id] = !favs[id];
+    if (!favs[id]) delete favs[id];
+    try { localStorage.setItem("cumvault.favs.v1", JSON.stringify(favs)); } catch(e2) {}
+    favBtn.className = "fav" + (favs[id] ? " on" : "");
+    favBtn.innerHTML = favs[id] ? "&hearts;" : "&#9825;";
+    syncFavBtn();
+    if (favsOnly) render();
+    return;
+  }
+  var card = e.target.closest ? e.target.closest(".card") : null;
+  if (card && byId[card.dataset.vid]) openPlayer(byId[card.dataset.vid]);
+});
 
 var modal = document.getElementById("modal");
 var player = document.getElementById("player");
@@ -379,12 +464,18 @@ document.getElementById("favBtn").onclick = function(){
   if (favsOnly) currentFilter = "All";
   render();
 };
+var searchTimer = null;
 function doSearch(){
-  query = document.getElementById("search").value.trim().toLowerCase();
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  if (q === query) return;
+  query = q;
   render();
 }
 document.getElementById("searchBtn").onclick = doSearch;
-document.getElementById("search").addEventListener("input", doSearch);
+document.getElementById("search").addEventListener("input", function(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(doSearch, 120);
+});
 
 /* age gate */
 var gate = document.getElementById("gate");
@@ -400,7 +491,7 @@ render();
 
 <button id="chatToggle">💬 Live Chat</button>
 <div id="chatPanel">
-  <div id="chatHead"><div><span>●</span> CumVault Chat</div><div id="chatStatus">connecting…</div></div>
+  <div id="chatHead"><div><span>●</span> CumVault Chat</div><div id="chatStatus">live chat</div></div>
   <div id="chatRules"><b>📌 Pinned rules:</b> Be respectful — no harassment. No links / URLs. No DMs and no asking to DM. No images. Nicknames only — no real names or contact info. 18+ only.</div><div id="chatRooms" role="tablist" aria-label="Chat rooms"><button type="button" class="chatRoom active" data-room="ladies" role="tab" aria-selected="true">♀ Ladies First<small>women / lesbian-first</small></button><button type="button" class="chatRoom" data-room="mixed" role="tab" aria-selected="false">Mixed<small>respect-first, all welcome</small></button></div><div id="chatMsgs"><p class="chatSys">♀ Ladies First — women / lesbian-first. Pick a nickname; ladies set the tone, everyone else listen first. 18+ only. Messages are live only — they disappear when you leave.</p></div>
   <div id="chatSlow">Slow mode: 1 message every 15 seconds.</div><form id="chatForm">
     <input id="chatName" maxlength="16" placeholder="Nickname" autocomplete="off">
@@ -408,7 +499,6 @@ render();
     <button id="chatSend" type="submit">Send</button>
   </form>
 </div>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (function(){
   var panel=document.getElementById('chatPanel'),toggle=document.getElementById('chatToggle'),
@@ -416,7 +506,7 @@ render();
       nameEl=document.getElementById('chatName'),input=document.getElementById('chatInput'),
       status=document.getElementById('chatStatus');
   try{nameEl.value=localStorage.getItem('cumvault.nick')||'';}catch(e){}
-  toggle.onclick=function(){panel.classList.toggle('open');document.body.classList.toggle('chat-open',panel.classList.contains('open'));if(panel.classList.contains('open'))input.focus();};
+  toggle.onclick=function(){panel.classList.toggle('open');document.body.classList.toggle('chat-open',panel.classList.contains('open'));if(panel.classList.contains('open')){input.focus();ensureChat();}};
   var bad=['nigger','nigga','faggot','retard','kike','spic','chink','tranny'];
   function clean(s){var o=s;bad.forEach(function(w){o=o.replace(new RegExp(w,'gi'),'***');});return o;}
   function add(name,text,sys){
@@ -427,15 +517,26 @@ render();
     while(msgs.children.length>120)msgs.removeChild(msgs.firstChild);
   }
   var rooms={ladies:'cumvault/chat/v2/ladies',mixed:'cumvault/chat/v2/mixed'};var room='ladies';var topic=rooms[room];var sendBtn=document.getElementById('chatSend'),slowEl=document.getElementById('chatSlow'),lastSent=0,slowTimer=null;function hasLink(s){return /(https?:\/\/|hxxps?:\/\/|www\.|\b[a-z0-9][a-z0-9-]*\s*(\.|\[\.\]|\(dot\)|\bdot\b)\s*(com|net|org|io|co|me|tv|xyz|info|biz|gg|ly|to|cc|site|online|link|xxx|porn|adult|cam|chat|social|fans)\b|\b[a-z0-9-]+\.[a-z]{2,}\/\S*)/i.test(s||'');}function startSlow(){var end=Date.now()+15000;sendBtn.disabled=true;function tick(){var left=Math.ceil((end-Date.now())/1000);if(left<=0){clearInterval(slowTimer);slowTimer=null;sendBtn.disabled=false;slowEl.textContent='Slow mode: 1 message every 15 seconds.';}else{slowEl.textContent='Slow mode: wait '+left+'s before your next message.';}}tick();slowTimer=setInterval(tick,250);}
-  var client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'cv-'+Math.random().toString(16).slice(2),clean:true,connectTimeout:8000});
-  client.on('connect',function(){status.textContent='live';client.subscribe(topic);});document.querySelectorAll('.chatRoom').forEach(function(b){b.addEventListener('click',function(){var r=b.getAttribute('data-room');if(!rooms[r]||r===room)return;if(client.connected)client.unsubscribe(topic);room=r;topic=rooms[room];document.querySelectorAll('.chatRoom').forEach(function(x){var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false');});msgs.innerHTML='';add('',room==='ladies'?'♀ Ladies First — women / lesbian-first. Ladies set the tone; everyone else, listen first and be respectful.':'Mixed — respect-first, all welcome. Be kind, no harassment.',true);if(client.connected){client.subscribe(topic);status.textContent='live';}});});
-  client.on('reconnect',function(){status.textContent='reconnecting…';});
-  client.on('error',function(){status.textContent='offline — retrying';});
-  client.on('message',function(t,payload){
-    try{var m=JSON.parse(payload.toString());
-      if(m&&m.name&&m.text&&!hasLink(m.name)&&!hasLink(m.text))add(String(m.name).slice(0,16),clean(String(m.text).slice(0,240)));
-    }catch(e){}
-  });
+  var client=null,chatStarted=false;
+  function ensureChat(){
+    if(chatStarted)return;chatStarted=true;
+    status.textContent='connecting…';
+    var sc=document.createElement('script');
+    sc.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+    sc.onload=function(){
+      client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'cv-'+Math.random().toString(16).slice(2),clean:true,connectTimeout:8000});
+      client.on('connect',function(){status.textContent='live';client.subscribe(topic);});
+      client.on('reconnect',function(){status.textContent='reconnecting…';});
+      client.on('error',function(){status.textContent='offline — retrying';});
+      client.on('message',function(t,payload){
+        try{var m=JSON.parse(payload.toString());
+          if(m&&m.name&&m.text&&!hasLink(m.name)&&!hasLink(m.text))add(String(m.name).slice(0,16),clean(String(m.text).slice(0,240)));
+        }catch(e){}
+      });
+    };
+    sc.onerror=function(){status.textContent='offline — retrying';chatStarted=false;};
+    document.head.appendChild(sc);
+  }document.querySelectorAll('.chatRoom').forEach(function(b){b.addEventListener('click',function(){var r=b.getAttribute('data-room');if(!rooms[r]||r===room)return;if(client&&client.connected)client.unsubscribe(topic);room=r;topic=rooms[room];document.querySelectorAll('.chatRoom').forEach(function(x){var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',on?'true':'false');});msgs.innerHTML='';add('',room==='ladies'?'♀ Ladies First — women / lesbian-first. Ladies set the tone; everyone else, listen first and be respectful.':'Mixed — respect-first, all welcome. Be kind, no harassment.',true);if(client&&client.connected){client.subscribe(topic);status.textContent='live';}});});
   var last=0;
   form.onsubmit=function(e){
     e.preventDefault();
@@ -443,7 +544,7 @@ render();
     var name=nameEl.value.trim().slice(0,16);if(!name){add('','Pick a nickname first — nicknames only, no real names.',true);nameEl.focus();return;}if(hasLink(text)||hasLink(name)){add('','Links are not allowed here — message blocked. No URLs, no DMs, no contact info.',true);return;}var now=Date.now();if(now-last<15000){add('','Slow mode: wait '+Math.ceil((15000-(now-last))/1000)+'s before your next message.',true);return;}
     /* nickname checked above */
     try{localStorage.setItem('cumvault.nick',name);}catch(err){}
-    if(!client.connected){add('','Not connected yet — try again in a moment.',true);return;}
+    if(!client||!client.connected){add('','Not connected yet — try again in a moment.',true);return;}
     client.publish(topic,JSON.stringify({name:name,text:clean(text)}));last=Date.now();startSlow();
     input.value='';
   };
@@ -453,7 +554,7 @@ render();
 <style>
 .card{touch-action:pan-y}
 .card .thumb{position:relative}
-.card .thumb img{will-change:transform}
+.card.previewing .thumb img{will-change:transform}
 .card.previewing{border-color:#ff9900;box-shadow:0 10px 28px rgba(255,153,0,.28)}
 .card.previewing .thumb img{transform:scale(1.03)}.card.previewing.kb .thumb img{animation:cvKenBurns 5.4s ease-in-out infinite alternate}
 @keyframes cvKenBurns{0%{transform:scale(1.06) translate(0,0)}25%{transform:scale(1.32) translate(-4%,-3%)}50%{transform:scale(1.48) translate(4%,2%)}75%{transform:scale(1.34) translate(-3%,4%)}100%{transform:scale(1.58) translate(3%,-4%)}}
@@ -513,7 +614,7 @@ function bind(card){
  var thumb=card.querySelector('.thumb'),img=card.querySelector('.thumb img');
  if(!thumb||!img)return;
  card.dataset.previewBound='1';
- card._pvOrig=img.getAttribute('src');
+ card._pvOrig=img.getAttribute('src')||img.dataset.src||'';
  card._pvFrames=framesFor(card._pvOrig);
  card._pvLoaded={};card._pvIdx=0;card._pvProbed=false;
  var durEl=card.querySelector('.dur'),dur=durEl?durEl.textContent:'';
@@ -526,38 +627,13 @@ function bind(card){
   if(card._pvProbed)return;card._pvProbed=true;
   var fav=card.querySelector('[data-id]');var vid=fav?fav.getAttribute('data-id'):'';var v=null;try{v=VIDEOS.filter(function(x){return x.id===vid;})[0];}catch(e){}var m=v&&v.embed?v.embed.match(/pornhub\.com\/embed\/([A-Za-z0-9]+)/):null;function load(u){var p=new Image();p.onload=function(){card._pvLoaded[u]=1;if(card.classList.contains('previewing')){card.classList.remove('kb');advance(card);}};p.src=u;}if(!m){card._pvFrames.slice(1).forEach(load);return;}fetch('/api/thumb?id='+m[1]).then(function(r){return r.json();}).then(function(j){var fr0=j&&j.frames;if(fr0&&fr0.length>2){card._pvFrames=[card._pvOrig].concat(fr0);card._pvIdx=0;fr0.forEach(load);return;}var t=j&&j.video&&j.video.thumbs&&j.video.thumbs[0]&&j.video.thumbs[0].src;if(!t)throw 0;var ds=String((j.video&&j.video.duration)||(v&&v.dur)||'').split(':').map(Number);var dur=ds.reduce(function(a,b){return a*60+(b||0);},0);if(!dur||dur<60)dur=600;var fr=[0.06,0.16,0.26,0.36,0.46,0.56,0.66,0.76,0.86].map(function(f){return t.replace(/vts:\d+/,'vts:'+Math.max(5,Math.floor(dur*f)));});card._pvFrames=[card._pvOrig].concat(fr);card._pvIdx=0;fr.forEach(load);}).catch(function(){card._pvFrames.slice(1).forEach(load);});
  }
- card.addEventListener('mouseenter',function(){probe();start(card,0);});
- card.addEventListener('mouseleave',function(){stop(card);});
- var sx=0,sy=0,holdTimer=null,gesture=false,lastStep=0;
- card.addEventListener('pointerdown',function(e){
-  if(e.pointerType==='mouse'||e.target.closest('.fav'))return;
-  sx=e.clientX;sy=e.clientY;gesture=false;lastStep=0;
-  clearTimeout(holdTimer);
-  holdTimer=setTimeout(function(){gesture=true;card._pvSuppressClick=Date.now();probe();start(card,0);},350);
- },{passive:true});
- card.addEventListener('pointermove',function(e){
-  if(e.pointerType==='mouse'||!sx)return;
-  var dx=e.clientX-sx,dy=e.clientY-sy;
-  if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx)){clearTimeout(holdTimer);return;}
-  if(dx>42&&dx>Math.abs(dy)*1.4){
-   clearTimeout(holdTimer);
-   if(!gesture){gesture=true;card._pvSuppressClick=Date.now();probe();start(card,4500);}
-   if(dx-lastStep>64){lastStep=dx;advance(card);}
-  }else if(dx<-42&&card.classList.contains('previewing')){
-   gesture=true;card._pvSuppressClick=Date.now();stop(card);
-  }
- },{passive:true});
- function end(){
-  clearTimeout(holdTimer);
-  if(gesture&&card.classList.contains('previewing')&&!card._pvStop)card._pvStop=setTimeout(function(){stop(card);},1600);
-  sx=0;
- }
- card.addEventListener('pointerup',end,{passive:true});
- card.addEventListener('pointercancel',end,{passive:true});
+ var hoverT=null;card.addEventListener('mouseenter',function(){hoverT=setTimeout(function(){probe();start(card,0);},320);});
+ card.addEventListener('mouseleave',function(){clearTimeout(hoverT);stop(card);});
 }
-function bindAll(){grid.querySelectorAll('.card').forEach(bind);}
+var canHover=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+function bindAll(){if(canHover)grid.querySelectorAll('.card').forEach(bind);}
 bindAll();
-new MutationObserver(bindAll).observe(grid,{childList:true});
+if(canHover)new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains('card'))bind(n);});});}).observe(grid,{childList:true});
 document.addEventListener('pointerdown',function(e){if(active&&!active.contains(e.target))stop(active);},{passive:true});
 document.addEventListener('click',function(e){
  var card=e.target.closest?e.target.closest('.card'):null;
