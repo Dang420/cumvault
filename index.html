@@ -23,7 +23,8 @@
   .search button { padding:9px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:0 6px 6px 0; cursor:pointer; font-weight:700; }
   .btn { display:inline-block; padding:9px 14px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; font-weight:700; text-decoration:none; }
   .btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .hero { text-align:center; padding:34px 16px 22px; }
+  .hero { text-align:center; padding:24px 16px 14px; }
+  .hero h1 span { color:var(--accent); }
   .hero h1 { font-size:34px; font-weight:900; margin-bottom:8px; }
   .hero p { color:var(--muted); font-size:17px; }
   .stats { display:flex; justify-content:center; gap:28px; flex-wrap:wrap; margin-top:18px; }
@@ -31,7 +32,7 @@
   .stats b { display:block; font-size:22px; color:#fff; }
   .stats span { color:var(--muted); font-size:13px; }
   .adslot { max-width:970px; margin:14px auto; padding:18px; text-align:center; color:var(--muted); background:var(--panel); border:1px dashed #444; border-radius:8px; font-size:14px; }
-  .section-title { text-align:center; font-size:clamp(24px,5vw,38px); font-weight:900; padding:4px 16px 10px; color:#fff; }
+  .section-title { text-align:center; font-size:clamp(20px,4vw,28px); font-weight:900; padding:4px 16px 10px; color:#fff; }
   .section-title span { color:var(--accent2); }
   .filters { display:flex; gap:8px; flex-wrap:nowrap; justify-content:flex-start; padding:6px 16px 14px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-snap-type:x proximity; max-width:1280px; margin:0 auto; } .filters::-webkit-scrollbar{display:none} .filters button{flex:0 0 auto;scroll-snap-align:start;min-height:40px}
   .filters button { padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--panel); color:var(--text); cursor:pointer; font-size:14px; }
@@ -122,8 +123,8 @@
 </header>
 
 <section class="hero">
-  <h1>Ebony Lesbian Porn</h1>
-  <p>Ebony lesbian videos front and center &mdash; free, unlimited embeds, no signup, no limits.</p>
+  <h1>Cum<span>Vault</span></h1>
+  <p>Something for everyone &mdash; lesbian, ebony, Latina, MILF, amateur &amp; more. Free, unlimited embeds, no signup, no limits.</p>
   <div class="stats">
     <div><b id="statVideos">17</b><span>Videos</span></div>
     <div><b>30M+</b><span>Total Views</span></div>
@@ -134,7 +135,7 @@
 
 
 
-<h2 class="section-title" id="sectionTitle">Ebony <span>Lesbian</span></h2>
+<h2 class="section-title" id="sectionTitle">Fresh <span>Videos</span></h2>
 <nav class="filters" id="filters"></nav>
 
 <main class="grid" id="grid"></main>
@@ -286,7 +287,7 @@ var VIDEOS = [
 // Add them once their embed URLs are found.
 
 var FILTERS = ["All","Ebony","Lesbian","Stepmom","MILF","Latina","Amateur","POV","Massage","Toys","Tomboy","Last Man","Group","Threesome"];
-var currentFilter = "Ebony";
+var currentFilter = "All";
 var favsOnly = false;
 var query = "";
 var favs = {};
@@ -306,7 +307,17 @@ VIDEOS.forEach(function(v){
   v._search = (v.title + " " + v.cats.join(" ")).toLowerCase();
   v._ebony = v.cats.indexOf("Ebony") !== -1 ? 0 : 1;
 });
-var sortedVideos = VIDEOS.slice().sort(function(a,b){ return a._ebony - b._ebony; });
+/* versatile mixed front page: Ebony woven through the first rows (1 in 3), not taking over */
+var sortedVideos = (function(){
+  var ebony = VIDEOS.filter(function(v){ return v._ebony === 0; });
+  var rest = VIDEOS.filter(function(v){ return v._ebony !== 0; });
+  var out = [], ei = 0, ri = 0;
+  while (ei < ebony.length || ri < rest.length){
+    if (ei < ebony.length) out.push(ebony[ei++]);
+    for (var k = 0; k < 2 && ri < rest.length; k++) out.push(rest[ri++]);
+  }
+  return out;
+})();
 
 var thumbIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
   entries.forEach(function(en){
@@ -399,8 +410,7 @@ function render(){
   });
   var st = document.getElementById("sectionTitle");
   if (st) st.innerHTML = favsOnly ? "My <span>Favorites</span>"
-    : currentFilter === "Ebony" ? "Ebony <span>Lesbian</span>"
-    : currentFilter === "All" ? "Ebony <span>Lesbian</span> First"
+    : currentFilter === "All" ? "Fresh <span>Videos</span>"
     : esc(currentFilter) + " <span>Videos</span>";
   document.getElementById("statVideos").textContent = VIDEOS.length;
   shown = 0;
