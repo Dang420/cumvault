@@ -4,10 +4,18 @@
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="NGfDJEhizk5MMVapKLTJ0C7czH9N6Be0kOowCWhl4EA" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0d0f">
 <link rel="preconnect" href="https://ei.phncdn.com" crossorigin>
 <link rel="preconnect" href="https://www.pornhub.com">
 <link rel="dns-prefetch" href="https://ei.phncdn.com">
+<link rel="dns-prefetch" href="https://unpkg.com">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <title>CumVault &bull; Free Hardcore Tube</title>
 <meta name="description" content="CumVault — Free Hardcore Porn Tube. Unlimited embeds, no signup, no limits.">
 <style>
@@ -136,6 +144,25 @@
 #chatSend:disabled{opacity:.5;cursor:wait}
 @media(min-width:900px){body.chat-open .modal{padding-right:382px}} @media(max-width:899px){body.chat-open .modal{padding-bottom:50vh}}
 @media (prefers-reduced-motion:reduce){#chatPanel.open,.chatRow{animation:none}#chatToggle .dot,#chatTyping .dots i{animation:none}}
+
+/* compatibility: older browsers, tiny screens, slow links */
+.section-title{font-size:24px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.grid{grid-template-columns:1fr}.search{order:3;flex-basis:100%;max-width:none}}
+.thumb{min-height:110px;background:linear-gradient(135deg,#2b0a12,#12060a 60%,#1c1c22)}
+.thumb:before{content:"\25B6";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:rgba(255,255,255,.75)}
+.thumb img{position:relative;z-index:1}.thumb img.broken{opacity:0!important}
+.thumb .dur,.thumb .fav{z-index:2}
+.modal iframe{height:56.25vw;max-height:506px}
+@supports (aspect-ratio:16/9){.modal iframe{height:auto}}
+@supports not (display:grid){.grid{display:block}.grid .card{display:inline-block;vertical-align:top;width:31%;margin:0 1% 16px}@media(max-width:640px){.grid .card{width:48%;margin:0 1% 10px}}}
+@supports not (aspect-ratio:16/9){.thumb{height:0;padding-top:56.25%;min-height:0}.thumb img,.thumb .ph{position:absolute;top:0;left:0;right:0;bottom:0}}
+#chatPanel{width:350px;max-width:calc(100vw - 24px);height:600px;max-height:78vh}
+.noscript-note{position:fixed;left:12px;right:12px;bottom:12px;z-index:300;background:#fff;color:#111;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.45;text-align:center}
+#netNote{display:none;text-align:center;background:#5a3b00;color:#ffe1a8;padding:8px 12px;font-size:13px}
+#netNote.show{display:block}
+@media (prefers-reduced-data:reduce){.card.previewing .thumb img{animation:none}}
 </style>
 </head>
 <body>
@@ -151,6 +178,7 @@
   </div>
 </div>
 
+<div id="netNote" role="status">You appear to be offline — videos and chat will reconnect when your internet returns.</div>
 <header>
   <a class="logo" href="#">Cum<span>Vault</span></a>
   <div class="search">
@@ -195,12 +223,24 @@
   <div class="box">
     <div class="bar"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">&times;</button></div>
     <iframe id="player" src="" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
-    <div class="meta" id="modalMeta"></div>
+    <div class="meta" id="modalMeta"></div><div class="meta"><a id="modalDirect" href="#" target="_blank" rel="noopener noreferrer">Video not loading? Open it directly &#8599;</a></div>
   </div>
 </div>
 
 <script>
-var VIDEOS = [
+/* compatibility polyfills for older browsers */
+(function(){
+ if(window.NodeList&&!NodeList.prototype.forEach){NodeList.prototype.forEach=Array.prototype.forEach;}
+ if(window.Element&&!Element.prototype.closest){Element.prototype.closest=function(s){var e=this;while(e&&e.nodeType===1){if(e.matches&&e.matches(s))return e;e=e.parentElement;}return null;};}
+ if(window.Element&&!Element.prototype.matches){Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector;}
+ try{var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ window.__cvSlow=!!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')||c.effectiveType==='3g'));}catch(e){window.__cvSlow=false;}
+ function net(){var n=document.getElementById('netNote');if(n)n.className=navigator.onLine===false?'show':'';}
+ window.addEventListener('online',net);window.addEventListener('offline',net);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',net);else net();
+})();
+</script>
+<script>var VIDEOS = [
   { id:"v1", title:"MOMMY'S GIRL - Caring Teen Maddy may gives her Sadden Stepmom Pristine Edge more than a Pillow Fight", dur:"12:00", views:"956K", cats:["Lesbian","Stepmom","MILF","Sapphic","Scissoring"], thumb:"thumbs/v1.jpg", embed:"https://www.pornhub.com/embed/65cd1933ba492" },
   { id:"v2", title:"Movie Night with my 18 Year old Stepdaughter Ends in Licking her Tight and Wet Pussy to Orgasm!", dur:"15:09", views:"883K", cats:["Lesbian","Amateur","Latina","MILF","Step Fantasy"], thumb:"thumbs/v2.jpg", embed:"https://www.pornhub.com/embed/67d3cb018e326" },
   { id:"v3", title:"Part two of the Hottest POV Lesbian Tribbing and Scissoring", dur:"08:21", views:"5.2M", cats:["Lesbian","POV","Sapphic","Amateur"], thumb:"thumbs/v3.jpg", embed:"https://www.pornhub.com/embed/695ecdb1c9f49" },
@@ -337,7 +377,7 @@ var filtersEl = document.getElementById("filters");
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 /* ---- fluid tube engine: chunked render, lazy thumbs, delegation ---- */
-var PAGE = 24;
+var PAGE = window.__cvSlow ? 12 : 24;
 var shown = 0, currentList = [];
 var byId = {};
 VIDEOS.forEach(function(v){
@@ -364,12 +404,14 @@ var thumbIO = ("IntersectionObserver" in window) ? new IntersectionObserver(func
     thumbIO.unobserve(img);
     if (img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; }
   });
-}, { rootMargin: "700px 0px" }) : null;
+}, { rootMargin: window.__cvSlow ? "200px 0px" : "700px 0px" }) : null;
 
 function loadThumb(img){
   var done = function(){ img.classList.add("loaded"); };
+  var bad = function(){ img.classList.add("broken"); };
   if (img.complete && img.naturalWidth) done();
-  else { img.onload = done; img.onerror = done; }
+  else if (img.complete && img.src) bad();
+  else { img.onload = done; img.onerror = bad; }
 }
 
 function cardHtml(v, eager){
@@ -393,7 +435,7 @@ function appendChunk(){
     var card = document.createElement("article");
     card.className = "card";
     card.dataset.vid = v.id;
-    card.innerHTML = cardHtml(v, shown + i < 6);
+    card.innerHTML = cardHtml(v, !window.__cvSlow && shown + i < 6);
     frag.appendChild(card);
   });
   shown += slice.length;
@@ -466,7 +508,7 @@ var sentinel = document.getElementById("sentinel");
 if (sentinel && "IntersectionObserver" in window){
   new IntersectionObserver(function(entries){
     if (entries[0].isIntersecting && shown < currentList.length) appendChunk();
-  }, { rootMargin: "900px 0px" }).observe(sentinel);
+  }, { rootMargin: window.__cvSlow ? "300px 0px" : "900px 0px" }).observe(sentinel);
 }
 document.getElementById("loadMore").addEventListener("click", appendChunk);
 
@@ -494,6 +536,7 @@ var player = document.getElementById("player");
 function openPlayer(v){
   document.getElementById("modalTitle").textContent = v.title;
   document.getElementById("modalMeta").textContent = v.views + " views  \u2022  " + v.dur + "  \u2022  " + v.cats.join(", ");
+  var dl=document.getElementById("modalDirect"); if(dl) dl.href=v.embed;
   player.src = v.embed;
   modal.classList.add("open");
   document.body.style.overflow = "hidden";
@@ -621,9 +664,12 @@ render();
   function ensureChat(){
     if(chatStarted)return;chatStarted=true;
     status.textContent='connecting to the room…';
+    var cdns=['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js'];
+    var cdnIdx=0;
+    function loadMqtt(){
     var sc=document.createElement('script');
-    sc.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
-    sc.onload=function(){
+    sc.src=cdns[cdnIdx];
+    sc.onload=function(){ if(typeof mqtt==='undefined'){sc.onerror();return;}
       client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'cv-'+Math.random().toString(16).slice(2),clean:true,connectTimeout:8000});
       client.on('connect',function(){subscribeAll();publishPresence();paintStatus();
         if(presenceTimer)clearInterval(presenceTimer);
@@ -641,8 +687,10 @@ render();
         }catch(e){}
       });
     };
-    sc.onerror=function(){status.textContent='offline — retrying';chatStarted=false;};
+    sc.onerror=function(){cdnIdx++;if(cdnIdx<cdns.length){status.textContent='connecting to the room…';loadMqtt();}else{status.textContent='chat unavailable on this connection — videos still work';addSys('Chat could not load on this browser/connection. Videos still work — try reloading or another browser for chat.');chatStarted=false;}};
     document.head.appendChild(sc);
+    }
+    loadMqtt();
   }
   document.querySelectorAll('.chatRoom').forEach(function(b){b.addEventListener('click',function(){
     var r=b.getAttribute('data-room');if(!rooms[r]||r===room)return;
@@ -749,7 +797,7 @@ function bind(card){
  var hoverT=null;card.addEventListener('mouseenter',function(){hoverT=setTimeout(function(){probe();start(card,0);},320);});
  card.addEventListener('mouseleave',function(){clearTimeout(hoverT);stop(card);});
 }
-var canHover=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+var canHover=!window.__cvSlow&&window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 function bindAll(){if(canHover)grid.querySelectorAll('.card').forEach(bind);}
 bindAll();
 if(canHover)new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains('card'))bind(n);});});}).observe(grid,{childList:true});
@@ -761,5 +809,6 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<noscript><div class="noscript-note">CumVault needs JavaScript turned on to show videos and chat. Please enable JavaScript in your browser, then reload this page. Adults 18+ only.</div><style>#chatToggle{display:none!important}</style></noscript>
 </body>
 </html>
